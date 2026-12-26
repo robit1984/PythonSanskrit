@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PythonSanskrit — веб-плейграунд / web playground</title>
+<meta name="description" content="PythonSanskrit v3.2: запуск кода на санскрите (деванагари или латиница) прямо в браузере.">
+<style>
+  :root {
+    --bg: #0E1621;
+    --panel: #17212B;
+    --panel-2: #1E2C3A;
+    --line: #2B5278;
+    --accent: #2AABEE;
+    --accent-hover: #229ED9;
+    --text: #F5F5F5;
+    --muted: #A9B7C6;
+    --code-bg: #0B121A;
+    --danger: #E57373;
+    --ok: #6FCF97;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); }
+  body {
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans Devanagari", sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 20px 16px 32px; display: flex; flex-direction: column; gap: 16px; }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px;
+    min-width: 0;
+  }
+  .header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .brand { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  h1 { margin: 0; font-size: 28px; line-height: 1.2; font-weight: 700; }
+  h1 span { color: var(--accent); }
+  .subtitle { margin: 0; color: var(--muted); font-size: 16px; }
+  .header-links { display: flex; flex-wrap: wrap; gap: 8px; }
+  h2 { margin: 0 0 12px; font-size: 19px; font-weight: 600; }
+  h2 small { color: var(--muted); font-weight: 400; font-size: 15px; margin-left: 6px; }
+
+  button, .link-btn, select {
+    font: inherit;
+    font-size: 15px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    min-height: 42px;
+    padding: 8px 14px;
+    cursor: pointer;
+    color: var(--text);
+    background: var(--panel-2);
+    max-width: 100%;
+  }
+  button:focus-visible, select:focus-visible, textarea:focus-visible, .link-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #0E1621; font-weight: 700; }
+  button.primary:hover { background: var(--accent-hover); }
+  button.secondary { background: #2B5278; border-color: #3A6A99; color: #FFFFFF; font-weight: 600; }
+  button.secondary:hover { background: #34618C; }
+  button:disabled { opacity: 0.55; cursor: default; }
+  .link-btn { display: inline-flex; align-items: center; text-decoration: none; background: #2B5278; border-color: #3A6A99; font-weight: 600; }
+  select { background: var(--panel-2); min-width: 0; }
+
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .group {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px;
+    min-width: 0; max-width: 100%;
+  }
+  .group label { font-size: 15px; color: var(--muted); padding-left: 4px; }
+  .status {
+    margin-left: auto; display: inline-flex; align-items: center; gap: 8px;
+    background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 15px;
+    max-width: 100%;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); flex: none; }
+  .dot.ready { background: var(--ok); }
+  .dot.error { background: var(--danger); }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+  .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  textarea#editor {
+    width: 100%; min-height: 340px; resize: vertical;
+    background: var(--code-bg); color: var(--text);
+    border: 1px solid var(--line); border-radius: 8px;
+    padding: 12px 14px;
+    font-family: "JetBrains Mono", Consolas, "DejaVu Sans Mono", "Noto Sans Devanagari", monospace;
+    font-size: 16px; line-height: 1.55; tab-size: 4;
+    white-space: pre; overflow: auto;
+  }
+  pre.out {
+    margin: 0; min-height: 120px; max-height: 360px; overflow: auto;
+    background: var(--code-bg); color: var(--text);
+    border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px;
+    font-family: "JetBrains Mono", Consolas, "DejaVu Sans Mono", "Noto Sans Devanagari", monospace;
+    font-size: 15px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  pre.out.error { color: #FFB4B4; }
+  pre.out.muted { color: var(--muted); }
+  .panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .panel-head h2 { margin: 0; }
+
+  .keyboard { display: flex; flex-wrap: wrap; gap: 8px; }
+  .keyboard button {
+    flex: 0 0 auto;
+    display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+    min-width: 92px; padding: 6px 10px; background: var(--panel-2); line-height: 1.25;
+  }
+  .keyboard button:hover { border-color: var(--accent); }
+  .keyboard .dev { font-size: 19px; font-weight: 600; }
+  .keyboard .lat { font-size: 14px; color: var(--muted); }
+  .hint { margin: 12px 0 0; color: var(--muted); font-size: 15px; }
+
+  .footer { color: var(--muted); font-size: 15px; display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; }
+  .footer a { color: var(--accent); }
+
+  @media (max-width: 960px) {
+    .grid { grid-template-columns: minmax(0, 1fr); }
+    .status { margin-left: 0; }
+  }
+  @media (max-width: 480px) {
+    .wrap { padding: 12px 10px 24px; gap: 12px; }
+    .panel { padding: 12px; }
+    h1 { font-size: 24px; }
+    .toolbar .group { width: 100%; }
+    .toolbar .group select { flex: 1 1 160px; }
+    .toolbar button { flex: 1 1 auto; }
+    .keyboard button { min-width: 0; }
+    textarea#editor { min-height: 280px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="panel header">
+    <div class="brand">
+      <h1>Python<span>Sanskrit</span> · Плейграунд</h1>
+      <p class="subtitle">Код на санскрите (деванагари или латиница) → Python 3, прямо в браузере. Web playground, v3.2.</p>
+    </div>
+    <nav class="header-links" aria-label="Ссылки">
+      <a class="link-btn" href="https://github.com/robit1984/PythonSanskrit">GitHub</a>
+      <a class="link-btn" href="grammar.md">Грамматика</a>
+    </nav>
+  </header>
+
+  <section class="panel toolbar" aria-label="Управление">
+    <div class="group">
+      <label for="example">Пример / Example</label>
+      <select id="example">
+        <option value="hello">Приветствие · Greeting</option>
+        <option value="fib">Фибоначчи · Fibonacci</option>
+        <option value="loops">Цикл и условия · Loops &amp; conditions</option>
+        <option value="latin">Пример на латинице · Latin example</option>
+        <option value="func">Функция и список · Function &amp; list</option>
+      </select>
+    </div>
+    <div class="group">
+      <button id="run" class="primary" type="button">▶ Запустить · Run</button>
+      <button id="convert" class="secondary" type="button">Деванагари ↔ Латиница</button>
+    </div>
+    <div class="group">
+      <button id="copy" type="button">Копировать Python · Copy</button>
+      <button id="clear" type="button">Очистить · Clear</button>
+    </div>
+    <div class="status" id="status" role="status"><span class="dot" id="dot"></span><span id="statusText">Загрузка Python в браузере…</span></div>
+  </section>
+
+  <main class="grid">
+    <div class="col">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Код <small>.pai source</small></h2>
+        </div>
+        <textarea id="editor" spellcheck="false" aria-label="Код PythonSanskrit"></textarea>
+      </section>
+      <section class="panel">
+        <h2>Клавиатура ключевых слов <small>нажмите, чтобы вставить</small></h2>
+        <div class="keyboard" id="keyboard"></div>
+        <p class="hint">Слово вставляется в позицию курсора. Латинские написания (asti, bhavatu, yadi…) тоже работают.</p>
+      </section>
+    </div>
+    <div class="col">
+      <section class="panel">
+        <div class="panel-head"><h2>Сгенерированный Python <small>Generated Python</small></h2></div>
+        <pre class="out muted" id="pyOut">Нажмите «Запустить».</pre>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Вывод программы <small>stdout</small></h2></div>
+        <pre class="out muted" id="stdOut">Здесь появится результат выполнения.</pre>
+      </section>
+    </div>
+  </main>
+
+  <footer class="panel footer">
+    <span>PythonSanskrit v3.2 · MIT License</span>
+    <span>Выполнение в песочнице Pyodide: без импортов и доступа к файлам.</span>
+  </footer>
+</div>
+
+<script type="application/json" id="py-sources">{"__init__.py": "\"\"\"PythonSanskrit — Python dialect with Sanskrit (Devanagari) keywords.\"\"\"\n\nfrom .lexer import Lexer, LexerError\nfrom .parser import Parser, ParserError\nfrom .transpiler import Transpiler, transpile\nfrom .diagnostics import SanskritSyntaxError, suggest_keyword\nfrom .sandbox import run_safe, SandboxError\nfrom .script_convert import convert_script, detect_script\n\n__version__ = \"3.2.0\"\n\n__all__ = [\n    \"__version__\",\n    \"Lexer\",\n    \"LexerError\",\n    \"Parser\",\n    \"ParserError\",\n    \"Transpiler\",\n    \"transpile\",\n    \"run_safe\",\n    \"SandboxError\",\n    \"SanskritSyntaxError\",\n    \"suggest_keyword\",\n    \"convert_script\",\n    \"detect_script\",\n]\n", "tokens.py": "\"\"\"Token definitions and Sanskrit keyword mapping for PythonSanskrit.\"\"\"\n\nfrom __future__ import annotations\n\nfrom dataclasses import dataclass\nfrom typing import Any\n\n\n@dataclass(frozen=True)\nclass Token:\n    type: str\n    value: Any\n    line: int\n    column: int\n\n    def __repr__(self) -> str:\n        return f\"Token({self.type}, {self.value!r}, {self.line}:{self.column})\"\n\n\n# Ordered by descending length when matched by the lexer so longer keywords\n# (e.g. पुनःपर्यन्तम् vs पुनः, अन्यथायदि vs अन्यथा) are always matched first.\nKEYWORDS: dict[str, str] = {\n    # Multi-word / long keywords\n    \"इति उद्घोषय\": \"PRINT_END\",\n    \"पुनःपर्यन्तम्\": \"FOR\",\n    \"प्रत्यावर्तय\": \"RETURN\",\n    \"अन्यथायदि\": \"ELIF\",\n    \"अधिकसमम्\": \"GTE\",\n    \"न्यूनसमम्\": \"LTE\",\n    \"प्रत्येकम्\": \"FOREACH\",\n    \"अनुवर्तय\": \"CONTINUE\",\n    # Core statements\n    \"अस्ति\": \"PRINT\",\n    \"भवतु\": \"ASSIGN\",\n    \"अस्मि\": \"ASSIGN\",  # Legacy v1/v2 alias kept for backwards compatibility\n    \"कार्यम्\": \"DEF\",\n    \"अन्यथा\": \"ELSE\",\n    \"अधिकम्\": \"GT\",\n    \"न्यूनम्\": \"LT\",\n    \"असमम्\": \"NEQ\",\n    \"असत्यम्\": \"FALSE\",\n    \"शून्यम्\": \"NONE\",\n    \"विरामः\": \"BREAK\",\n    \"सत्यम्\": \"TRUE\",\n    \"यदि\": \"IF\",\n    \"पुनः\": \"WHILE\",\n    \"समम्\": \"EQ\",\n    \"आनय\": \"IMPORT\",\n    \"ततः\": \"FROM\",\n    \"यथा\": \"AS\",\n    \"अन्तः\": \"IN\",\n    # Logical operators\n    \"च\": \"AND\",\n    \"वा\": \"OR\",\n    \"न\": \"NOT\",\n}\n\nKEYWORD_REFERENCE: list[tuple[str, str, str, str]] = [\n    (\"अस्ति\", \"asti\", \"print(...)\", \"Вывод значения (поддерживается и v2-форма с «इति उद्घोषय»)\"),\n    (\"भवतु / अस्मि\", \"bhavatu / asmi\", \"x = ...\", \"Присваивание переменной (भवतु — рекомендуемая, अस्मि — совместимость с v1/v2)\"),\n    (\"यदि\", \"yadi\", \"if\", \"Условие «если»\"),\n    (\"अन्यथायदि\", \"anyathāyadi\", \"elif\", \"Условие «иначе если»\"),\n    (\"अन्यथा\", \"anyathā\", \"else\", \"Ветка «иначе»\"),\n    (\"पुनः\", \"punaḥ\", \"while\", \"Цикл с условием\"),\n    (\"पुनःपर्यन्तम्\", \"punaḥparyantam\", \"for i in range(a, b)\", \"Цикл по диапазону чисел\"),\n    (\"प्रत्येकम् ... अन्तः\", \"pratyekam ... antaḥ\", \"for item in seq\", \"Цикл по элементам коллекции\"),\n    (\"कार्यम्\", \"kāryam\", \"def\", \"Объявление функции\"),\n    (\"प्रत्यावर्तय\", \"pratyāvartaya\", \"return\", \"Возврат значения из функции\"),\n    (\"आनय / यथा\", \"ānaya / yathā\", \"import ... as ...\", \"Подключение Python-модуля\"),\n    (\"ततः ... आनय\", \"tataḥ ... ānaya\", \"from ... import ...\", \"Импорт конкретных имён из модуля\"),\n    (\"विरामः / अनुवर्तय\", \"virāmaḥ / anuvartaya\", \"break / continue\", \"Выход из цикла / следующая итерация\"),\n    (\"सत्यम् / असत्यम् / शून्यम्\", \"satyam / asatyam / śūnyam\", \"True / False / None\", \"Логические константы и пустое значение\"),\n    (\"समम् / असमम्\", \"samam / asamam\", \"== / !=\", \"Сравнение на равенство / неравенство\"),\n    (\"अधिकम् / न्यूनम्\", \"adhikam / nyūnam\", \"> / <\", \"Больше / меньше\"),\n    (\"अधिकसमम् / न्यूनसमम्\", \"adhikasamam / nyūnasamam\", \">= / <=\", \"Больше или равно / меньше или равно\"),\n    (\"च / वा / न\", \"ca / vā / na\", \"and / or / not\", \"Логические операторы\"),\n]\n\n\n# --- v3.2: Latin transliteration aliases (ASCII and IAST) ---------------------\n# Canonical ASCII spelling written by `fmt --to-latin` for every Devanagari keyword.\nLATIN_CANONICAL: dict[str, str] = {\n    \"इति उद्घोषय\": \"iti udghoshaya\",\n    \"पुनःपर्यन्तम्\": \"punahparyantam\",\n    \"प्रत्यावर्तय\": \"pratyavartaya\",\n    \"अन्यथायदि\": \"anyathayadi\",\n    \"अधिकसमम्\": \"adhikasamam\",\n    \"न्यूनसमम्\": \"nyunasamam\",\n    \"प्रत्येकम्\": \"pratyekam\",\n    \"अनुवर्तय\": \"anuvartaya\",\n    \"अस्ति\": \"asti\",\n    \"भवतु\": \"bhavatu\",\n    \"अस्मि\": \"asmi\",\n    \"कार्यम्\": \"karyam\",\n    \"अन्यथा\": \"anyatha\",\n    \"अधिकम्\": \"adhikam\",\n    \"न्यूनम्\": \"nyunam\",\n    \"असमम्\": \"asamam\",\n    \"असत्यम्\": \"asatyam\",\n    \"शून्यम्\": \"shunyam\",\n    \"विरामः\": \"viramah\",\n    \"सत्यम्\": \"satyam\",\n    \"यदि\": \"yadi\",\n    \"पुनः\": \"punah\",\n    \"समम्\": \"samam\",\n    \"आनय\": \"anaya\",\n    \"ततः\": \"tatah\",\n    \"यथा\": \"yatha\",\n    \"अन्तः\": \"antah\",\n    \"च\": \"cha\",\n    \"वा\": \"va\",\n    \"न\": \"na\",\n}\n\n# Every accepted Latin spelling -> canonical Devanagari keyword.\n# Includes ASCII forms, IAST forms with diacritics and common variants.\nLATIN_ALIASES: dict[str, str] = {latin: dev for dev, latin in LATIN_CANONICAL.items()}\nLATIN_ALIASES.update({\n    # IAST\n    \"iti udghoṣaya\": \"इति उद्घोषय\",\n    \"punaḥparyantam\": \"पुनःपर्यन्तम्\",\n    \"pratyāvartaya\": \"प्रत्यावर्तय\",\n    \"anyathāyadi\": \"अन्यथायदि\",\n    \"anyathā\": \"अन्यथा\",\n    \"nyūnasamam\": \"न्यूनसमम्\",\n    \"kāryam\": \"कार्यम्\",\n    \"nyūnam\": \"न्यूनम्\",\n    \"śūnyam\": \"शून्यम्\",\n    \"virāmaḥ\": \"विरामः\",\n    \"punaḥ\": \"पुनः\",\n    \"ānaya\": \"आनय\",\n    \"tataḥ\": \"ततः\",\n    \"yathā\": \"यथा\",\n    \"antaḥ\": \"अन्तः\",\n    \"vā\": \"वा\",\n    # Common ASCII variants\n    \"ca\": \"च\",\n    \"punaH\": \"पुनः\",\n    \"punaHparyantam\": \"पुनःपर्यन्तम्\",\n    \"viramaH\": \"विरामः\",\n    \"tataH\": \"ततः\",\n    \"antaH\": \"अन्तः\",\n    \"sunyam\": \"शून्यम्\",\n    \"shuunyam\": \"शून्यम्\",\n    \"kaaryam\": \"कार्यम्\",\n    \"aanaya\": \"आनय\",\n})\n\n# Preferred Devanagari spelling for every token type (used by the converter).\nTOKEN_TYPE_TO_DEVANAGARI: dict[str, str] = {}\nfor _kw, _tt in KEYWORDS.items():\n    TOKEN_TYPE_TO_DEVANAGARI.setdefault(_tt, _kw)\n", "diagnostics.py": "\"\"\"Friendly diagnostics for PythonSanskrit: source context, caret pointer and typo hints.\n\nPure standard library (difflib), no external dependencies.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport re\nimport unicodedata\nfrom difflib import get_close_matches\nfrom typing import Optional\n\nfrom .tokens import KEYWORDS\n\n# Latin transliterations (ASCII, without diacritics) of every Sanskrit keyword,\n# so that a typo typed on a Latin keyboard still gets a helpful hint.\nTRANSLITERATIONS: dict[str, str] = {\n    \"iti udghoshaya\": \"इति उद्घोषय\",\n    \"punahparyantam\": \"पुनःपर्यन्तम्\",\n    \"pratyavartaya\": \"प्रत्यावर्तय\",\n    \"anyathayadi\": \"अन्यथायदि\",\n    \"adhikasamam\": \"अधिकसमम्\",\n    \"nyunasamam\": \"न्यूनसमम्\",\n    \"pratyekam\": \"प्रत्येकम्\",\n    \"anuvartaya\": \"अनुवर्तय\",\n    \"asti\": \"अस्ति\",\n    \"bhavatu\": \"भवतु\",\n    \"asmi\": \"अस्मि\",\n    \"karyam\": \"कार्यम्\",\n    \"anyatha\": \"अन्यथा\",\n    \"adhikam\": \"अधिकम्\",\n    \"nyunam\": \"न्यूनम्\",\n    \"asamam\": \"असमम्\",\n    \"asatyam\": \"असत्यम्\",\n    \"shunyam\": \"शून्यम्\",\n    \"viramah\": \"विरामः\",\n    \"satyam\": \"सत्यम्\",\n    \"yadi\": \"यदि\",\n    \"punah\": \"पुनः\",\n    \"samam\": \"समम्\",\n    \"anaya\": \"आनय\",\n    \"tatah\": \"ततः\",\n    \"yatha\": \"यथा\",\n    \"antah\": \"अन्तः\",\n}\n\n_KEYWORD_TO_TRANSLIT = {v: k for k, v in TRANSLITERATIONS.items()}\n_POS_RE = re.compile(r\"\\s*в строке (\\d+)(?:, столбец (\\d+))?\")\n_WORD_RE = re.compile(r\"[^\\W\\d][\\w\\u0900-\\u097F]*\")\n\n\ndef suggest_keyword(word: str) -> Optional[str]:\n    \"\"\"Return the closest Sanskrit keyword for a misspelled word, or None.\"\"\"\n    if not word or word in KEYWORDS or word.lower() in TRANSLITERATIONS or len(word) < 3:\n        return None\n    hit = get_close_matches(word, [k for k in KEYWORDS if len(k) > 1], n=1, cutoff=0.6)\n    if hit:\n        return hit[0]\n    hit = get_close_matches(word.lower(), list(TRANSLITERATIONS), n=1, cutoff=0.75)\n    if hit:\n        return TRANSLITERATIONS[hit[0]]\n    return None\n\n\ndef keyword_label(keyword: str) -> str:\n    tr = _KEYWORD_TO_TRANSLIT.get(keyword)\n    return f\"'{keyword}' ({tr})\" if tr else f\"'{keyword}'\"\n\n\ndef split_position(message: str) -> tuple[str, Optional[int], Optional[int]]:\n    \"\"\"Strip a trailing 'в строке N, столбец M' from a message and return the parsed position.\"\"\"\n    m = _POS_RE.search(message)\n    if not m:\n        return message, None, None\n    clean = (message[: m.start()] + message[m.end():]).strip()\n    return clean, int(m.group(1)), int(m.group(2)) if m.group(2) else None\n\n\ndef find_hint(line_text: str, col: Optional[int]) -> Optional[str]:\n    \"\"\"Look for a misspelled keyword on the line, preferring words nearest the error column.\"\"\"\n    words = [(m.start() + 1, m.group()) for m in _WORD_RE.finditer(line_text)]\n    if col is not None:\n        words.sort(key=lambda w: abs(w[0] - col))\n    for _, w in words:\n        kw = suggest_keyword(w)\n        if kw:\n            return f\"Hint: did you mean {keyword_label(kw)}?\"\n    return None\n\n\ndef display_width(text: str) -> int:\n    \"\"\"Terminal width of text: combining marks (Devanagari matras, virama) take no column.\"\"\"\n    return sum(0 if unicodedata.combining(ch) or unicodedata.category(ch) in (\"Mn\", \"Me\") else 1\n               for ch in text)\n\n\ndef search_hint(lines: list[str], line: int, col: Optional[int], lookback: int = 3) -> Optional[str]:\n    \"\"\"Hint from the error line first, then from up to lookback previous lines.\"\"\"\n    if 1 <= line <= len(lines):\n        hint = find_hint(lines[line - 1], col)\n        if hint:\n            return hint\n    for n in range(min(line - 1, len(lines)), max(0, line - 1 - lookback), -1):\n        hint = find_hint(lines[n - 1], None)\n        if hint:\n            return hint.replace(\"Hint: \", f\"Hint (line {n}): \", 1)\n    return None\n\n\ndef format_diagnostic(message: str, source: Optional[str], line: Optional[int],\n                      col: Optional[int], filename: Optional[str] = None,\n                      kind: str = \"SyntaxError\") -> str:\n    head = f\"{kind}: {message}\"\n    if line is None:\n        return head\n    parts = [head, f\"  --> {filename or '<source>'}, line {line}\" + (f\", col {col}\" if col else \"\")]\n    lines = (source or \"\").lstrip(\"\\ufeff\").splitlines()\n    if 1 <= line <= len(lines):\n        text = lines[line - 1].replace(\"\\t\", \" \")\n        gutter = str(line)\n        pad = \" \" * len(gutter)\n        parts.append(f\" {pad} |\")\n        parts.append(f\" {gutter} | {text}\")\n        if col:\n            parts.append(f\" {pad} | \" + \" \" * display_width(text[: col - 1]) + \"^\")\n    hint = search_hint(lines, line, col)\n    if hint:\n        parts.append(hint)\n    return \"\\n\".join(parts)\n\n\nclass SanskritSyntaxError(SyntaxError):\n    \"\"\"Base class for lexer and parser errors with friendly formatting.\"\"\"\n\n    kind = \"SyntaxError\"\n\n    def __init__(self, message: str, line: Optional[int] = None, col: Optional[int] = None,\n                 source: Optional[str] = None, filename: Optional[str] = None) -> None:\n        clean, pline, pcol = split_position(str(message))\n        super().__init__(clean)\n        self.message = clean\n        self.lineno = line if line is not None else pline\n        self.col = col if col is not None else pcol\n        self.offset = self.col\n        self.source = source\n        self.filename = filename\n\n    def attach(self, source: str, filename: Optional[str] = None) -> \"SanskritSyntaxError\":\n        if self.source is None:\n            self.source = source\n        if filename and not self.filename:\n            self.filename = filename\n        return self\n\n    @property\n    def hint(self) -> Optional[str]:\n        if self.source is None or self.lineno is None:\n            return None\n        return search_hint(self.source.lstrip(\"\\ufeff\").splitlines(), self.lineno, self.col)\n\n    def __str__(self) -> str:\n        return format_diagnostic(self.message, self.source, self.lineno, self.col,\n                                 self.filename, self.kind)\n", "lexer.py": "\"\"\"Unicode-aware lexer for PythonSanskrit (.pai).\"\"\"\n\nfrom __future__ import annotations\n\nimport unicodedata\nfrom typing import List\n\nfrom .diagnostics import SanskritSyntaxError\nfrom .tokens import KEYWORDS, LATIN_ALIASES, Token\n\n\nclass LexerError(SanskritSyntaxError):\n    \"\"\"Raised when the lexer encounters invalid source text.\"\"\"\n\n    kind = \"LexerError\"\n\n\ndef _is_ident_start(ch: str) -> bool:\n    if ch == \"_\":\n        return True\n    cat = unicodedata.category(ch)\n    return cat.startswith(\"L\")\n\n\ndef _is_ident_part(ch: str) -> bool:\n    if ch == \"_\":\n        return True\n    cat = unicodedata.category(ch)\n    # Include Unicode letters, digits, and Devanagari combining marks (Mn/Mc)\n    return cat.startswith((\"L\", \"N\", \"M\"))\n\n\n# Sort single-word and multi-word keywords by length descending for longest-match\n_MULTI_WORD_KEYWORDS = sorted(\n    ((k, v) for k, v in KEYWORDS.items() if \" \" in k),\n    key=lambda kv: len(kv[0]),\n    reverse=True,\n)\n_SINGLE_WORD_KEYWORDS = {k: v for k, v in KEYWORDS.items() if \" \" not in k}\n\n# v3.2: Latin aliases resolve to the same token types as their Devanagari keywords.\nfor _alias, _dev in LATIN_ALIASES.items():\n    if \" \" not in _alias:\n        _SINGLE_WORD_KEYWORDS.setdefault(_alias, KEYWORDS[_dev])\n_MULTI_WORD_KEYWORDS = sorted(\n    list(_MULTI_WORD_KEYWORDS)\n    + [(a, KEYWORDS[d]) for a, d in LATIN_ALIASES.items() if \" \" in a],\n    key=lambda kv: len(kv[0]),\n    reverse=True,\n)\n\n_TWO_CHAR_OPS = {\n    \"==\": \"EQ\",\n    \"!=\": \"NEQ\",\n    \">=\": \"GTE\",\n    \"<=\": \"LTE\",\n    \"//\": \"FLOORDIV\",\n}\n\n_ONE_CHAR_TOKENS = {\n    \"+\": \"PLUS\",\n    \"-\": \"MINUS\",\n    \"*\": \"STAR\",\n    \"/\": \"SLASH\",\n    \"%\": \"PERCENT\",\n    \"=\": \"EQUAL\",\n    \">\": \"GT\",\n    \"<\": \"LT\",\n    \"(\": \"LPAREN\",\n    \")\": \"RPAREN\",\n    \"{\": \"LBRACE\",\n    \"}\": \"RBRACE\",\n    \"[\": \"LBRACKET\",\n    \"]\": \"RBRACKET\",\n    \",\": \"COMMA\",\n    \":\": \"COLON\",\n    \".\": \"DOT\",\n    \";\": \"NEWLINE\",\n}\n\n\nclass Lexer:\n    \"\"\"Converts PythonSanskrit source code into a flat list of tokens.\"\"\"\n\n    def __init__(self, source: str) -> None:\n        # Strip optional UTF-8 BOM (common on Windows PowerShell)\n        if source.startswith(\"\\ufeff\"):\n            source = source[1:]\n        self.source = source\n        self.length = len(source)\n        self.pos = 0\n        self.line = 1\n        self.col = 1\n\n    def _peek(self, offset: int = 0) -> str:\n        idx = self.pos + offset\n        if 0 <= idx < self.length:\n            return self.source[idx]\n        return \"\"\n\n    def _advance(self, count: int = 1) -> str:\n        chunk = self.source[self.pos : self.pos + count]\n        for ch in chunk:\n            if ch == \"\\n\":\n                self.line += 1\n                self.col = 1\n            else:\n                self.col += 1\n        self.pos += count\n        return chunk\n\n    def tokenize(self) -> List[Token]:\n        try:\n            return self._tokenize()\n        except LexerError as exc:\n            raise exc.attach(self.source)\n\n    def _tokenize(self) -> List[Token]:\n        tokens: List[Token] = []\n        while self.pos < self.length:\n            ch = self._peek()\n\n            # Horizontal whitespace\n            if ch in (\" \", \"\\t\", \"\\r\"):\n                self._advance()\n                continue\n\n            # Newline\n            if ch == \"\\n\":\n                tok = Token(\"NEWLINE\", \"\\n\", self.line, self.col)\n                self._advance()\n                if tokens and tokens[-1].type != \"NEWLINE\":\n                    tokens.append(tok)\n                continue\n\n            # Comments (# ...)\n            if ch == \"#\":\n                while self.pos < self.length and self._peek() != \"\\n\":\n                    self._advance()\n                continue\n\n            # String literals (\"...\" or '...')\n            if ch in ('\"', \"'\"):\n                tokens.append(self._read_string())\n                continue\n\n            # Numeric literals\n            if ch.isdigit():\n                tokens.append(self._read_number())\n                continue\n\n            # Two-character operators\n            two = self.source[self.pos : self.pos + 2]\n            if two in _TWO_CHAR_OPS:\n                tokens.append(Token(_TWO_CHAR_OPS[two], two, self.line, self.col))\n                self._advance(2)\n                continue\n\n            # Single-character operators and punctuation\n            if ch in _ONE_CHAR_TOKENS:\n                ttype = _ONE_CHAR_TOKENS[ch]\n                tok = Token(ttype, ch, self.line, self.col)\n                self._advance()\n                if ttype == \"NEWLINE\":\n                    if tokens and tokens[-1].type != \"NEWLINE\":\n                        tokens.append(tok)\n                else:\n                    tokens.append(tok)\n                continue\n\n            # Multi-word Sanskrit keywords (e.g. \"इति उद्घोषय\")\n            matched_multi = False\n            for kw, ttype in _MULTI_WORD_KEYWORDS:\n                if self.source.startswith(kw, self.pos):\n                    after = self._peek(len(kw))\n                    if not after or not _is_ident_part(after):\n                        tokens.append(Token(ttype, kw, self.line, self.col))\n                        self._advance(len(kw))\n                        matched_multi = True\n                        break\n            if matched_multi:\n                continue\n\n            # Identifiers and single-word Sanskrit keywords\n            if _is_ident_start(ch):\n                tokens.append(self._read_identifier_or_keyword())\n                continue\n\n            raise LexerError(\n                f\"Неизвестный символ {ch!r} в строке {self.line}, столбец {self.col}\"\n            )\n\n        tokens.append(Token(\"EOF\", None, self.line, self.col))\n        return tokens\n\n    def _read_string(self) -> Token:\n        start_line, start_col = self.line, self.col\n        quote = self._advance()\n        chars: list[str] = []\n        escapes = {\"n\": \"\\n\", \"t\": \"\\t\", \"r\": \"\\r\", \"\\\\\": \"\\\\\", '\"': '\"', \"'\": \"'\"}\n        while self.pos < self.length:\n            ch = self._advance()\n            if ch == quote:\n                return Token(\"STRING\", \"\".join(chars), start_line, start_col)\n            if ch == \"\\\\\":\n                if self.pos >= self.length:\n                    raise LexerError(f\"Незавершённая escape-последовательность в строке {start_line}\")\n                nxt = self._advance()\n                chars.append(escapes.get(nxt, \"\\\\\" + nxt))\n            elif ch == \"\\n\":\n                raise LexerError(f\"Незакрытая строка в строке {start_line}, столбец {start_col}\")\n            else:\n                chars.append(ch)\n        raise LexerError(f\"Незакрытая строка в строке {start_line}, столбец {start_col}\")\n\n    def _read_number(self) -> Token:\n        start_line, start_col = self.line, self.col\n        buf: list[str] = []\n        has_dot = False\n        while self.pos < self.length:\n            ch = self._peek()\n            if ch.isdigit():\n                buf.append(self._advance())\n            elif ch == \".\" and not has_dot and self._peek(1).isdigit():\n                has_dot = True\n                buf.append(self._advance())\n            else:\n                break\n        raw = \"\".join(buf)\n        val: int | float = float(raw) if has_dot else int(raw)\n        return Token(\"NUMBER\", val, start_line, start_col)\n\n    def _read_identifier_or_keyword(self) -> Token:\n        start_line, start_col = self.line, self.col\n        buf: list[str] = [self._advance()]\n        while self.pos < self.length and _is_ident_part(self._peek()):\n            buf.append(self._advance())\n        word = \"\".join(buf)\n        ttype = _SINGLE_WORD_KEYWORDS.get(word, \"IDENT\")\n        return Token(ttype, word, start_line, start_col)\n", "ast_nodes.py": "\"\"\"Abstract Syntax Tree (AST) node definitions for PythonSanskrit.\"\"\"\n\nfrom __future__ import annotations\n\nfrom dataclasses import dataclass, field\nfrom typing import Any, List, Optional, Tuple\n\n\nclass ASTNode:\n    \"\"\"Base class for all AST nodes.\"\"\"\n\n\n# --- Program & Statements ---\n\n@dataclass\nclass Program(ASTNode):\n    statements: List[ASTNode]\n\n\n@dataclass\nclass PrintStmt(ASTNode):\n    expr: ASTNode\n\n\n@dataclass\nclass AssignStmt(ASTNode):\n    target: ASTNode  # VarExpr, AttrExpr, or IndexExpr\n    value: ASTNode\n\n\n@dataclass\nclass ExprStmt(ASTNode):\n    expr: ASTNode\n\n\n@dataclass\nclass ReturnStmt(ASTNode):\n    value: Optional[ASTNode]\n\n\n@dataclass\nclass BreakStmt(ASTNode):\n    pass\n\n\n@dataclass\nclass ContinueStmt(ASTNode):\n    pass\n\n\n@dataclass\nclass ImportStmt(ASTNode):\n    module: str\n    alias: Optional[str] = None\n\n\n@dataclass\nclass FromImportStmt(ASTNode):\n    module: str\n    names: List[Tuple[str, Optional[str]]]\n\n\n@dataclass\nclass IfStmt(ASTNode):\n    condition: ASTNode\n    body: List[ASTNode]\n    elifs: List[Tuple[ASTNode, List[ASTNode]]] = field(default_factory=list)\n    else_body: Optional[List[ASTNode]] = None\n\n\n@dataclass\nclass WhileStmt(ASTNode):\n    condition: ASTNode\n    body: List[ASTNode]\n\n\n@dataclass\nclass ForRangeStmt(ASTNode):\n    var_name: str\n    start: ASTNode\n    end: ASTNode\n    step: Optional[ASTNode]\n    body: List[ASTNode]\n\n\n@dataclass\nclass ForEachStmt(ASTNode):\n    var_name: str\n    iterable: ASTNode\n    body: List[ASTNode]\n\n\n@dataclass\nclass FuncDefStmt(ASTNode):\n    name: str\n    params: List[str]\n    body: List[ASTNode]\n\n\n# --- Expressions ---\n\n@dataclass\nclass LiteralExpr(ASTNode):\n    value: Any\n\n\n@dataclass\nclass VarExpr(ASTNode):\n    name: str\n\n\n@dataclass\nclass UnaryOpExpr(ASTNode):\n    op: str  # \"-\", \"+\", \"not\"\n    operand: ASTNode\n\n\n@dataclass\nclass BinOpExpr(ASTNode):\n    op: str\n    left: ASTNode\n    right: ASTNode\n\n\n@dataclass\nclass ListExpr(ASTNode):\n    elements: List[ASTNode]\n\n\n@dataclass\nclass DictExpr(ASTNode):\n    pairs: List[Tuple[ASTNode, ASTNode]]\n\n\n@dataclass\nclass CallExpr(ASTNode):\n    callee: ASTNode\n    args: List[ASTNode]\n    kwargs: List[Tuple[str, ASTNode]] = field(default_factory=list)\n\n\n@dataclass\nclass AttrExpr(ASTNode):\n    obj: ASTNode\n    attr: str\n\n\n@dataclass\nclass IndexExpr(ASTNode):\n    obj: ASTNode\n    index: ASTNode\n", "parser.py": "\"\"\"Recursive-descent parser for PythonSanskrit (v1, v2, and v3).\"\"\"\n\nfrom __future__ import annotations\n\nfrom typing import List, Optional, Tuple\n\nfrom .ast_nodes import (\n    ASTNode,\n    AssignStmt,\n    AttrExpr,\n    BinOpExpr,\n    BreakStmt,\n    CallExpr,\n    ContinueStmt,\n    DictExpr,\n    ExprStmt,\n    ForEachStmt,\n    ForRangeStmt,\n    FromImportStmt,\n    FuncDefStmt,\n    IfStmt,\n    ImportStmt,\n    IndexExpr,\n    ListExpr,\n    LiteralExpr,\n    PrintStmt,\n    Program,\n    ReturnStmt,\n    UnaryOpExpr,\n    VarExpr,\n    WhileStmt,\n)\nfrom .diagnostics import SanskritSyntaxError\nfrom .tokens import Token\n\n\nclass ParserError(SanskritSyntaxError):\n    \"\"\"Raised when the parser encounters a syntax error.\"\"\"\n\n    kind = \"ParserError\"\n\n\nclass Parser:\n    def __init__(self, tokens: List[Token]) -> None:\n        self.tokens = tokens\n        self.pos = 0\n\n    def _cur(self) -> Token:\n        return self.tokens[self.pos]\n\n    def _peek(self, offset: int = 1) -> Token:\n        idx = self.pos + offset\n        if idx < len(self.tokens):\n            return self.tokens[idx]\n        return self.tokens[-1]\n\n    def _match(self, *types: str) -> Optional[Token]:\n        if self._cur().type in types:\n            tok = self._cur()\n            self.pos += 1\n            return tok\n        return None\n\n    def _expect(self, ttype: str, msg: str | None = None) -> Token:\n        tok = self._cur()\n        if tok.type != ttype:\n            detail = msg or f\"Ожидался токен {ttype}, получено {tok.type} ({tok.value!r})\"\n            raise ParserError(f\"{detail} в строке {tok.line}, столбец {tok.column}\")\n        self.pos += 1\n        return tok\n\n    def _skip_newlines(self) -> None:\n        while self._cur().type == \"NEWLINE\":\n            self.pos += 1\n\n    def parse(self) -> Program:\n        stmts: List[ASTNode] = []\n        self._skip_newlines()\n        while self._cur().type != \"EOF\":\n            stmts.append(self._parse_statement())\n            self._skip_newlines()\n        return Program(stmts)\n\n    def _parse_block(self) -> List[ASTNode]:\n        self._skip_newlines()\n        self._expect(\"LBRACE\", \"Ожидалась открывающая скобка '{' для блока\")\n        stmts: List[ASTNode] = []\n        self._skip_newlines()\n        while self._cur().type not in (\"RBRACE\", \"EOF\"):\n            stmts.append(self._parse_statement())\n            self._skip_newlines()\n        self._expect(\"RBRACE\", \"Ожидалась закрывающая скобка '}' для блока\")\n        return stmts\n\n    def _parse_statement(self) -> ASTNode:\n        t = self._cur().type\n        if t == \"PRINT\":\n            return self._parse_print()\n        if t == \"ASSIGN\":\n            return self._parse_assign()\n        if t == \"IF\":\n            return self._parse_if()\n        if t == \"WHILE\":\n            return self._parse_while()\n        if t == \"FOR\":\n            return self._parse_for_range()\n        if t == \"FOREACH\":\n            return self._parse_foreach()\n        if t == \"DEF\":\n            return self._parse_func_def()\n        if t == \"RETURN\":\n            return self._parse_return()\n        if t == \"IMPORT\":\n            return self._parse_import()\n        if t == \"FROM\":\n            return self._parse_from_import()\n        if t == \"BREAK\":\n            self.pos += 1\n            return BreakStmt()\n        if t == \"CONTINUE\":\n            self.pos += 1\n            return ContinueStmt()\n\n        # Expression statement or bare assignment (x = expr, obj.attr = expr, arr[i] = expr)\n        expr = self._parse_expression()\n        if self._match(\"EQUAL\"):\n            if not isinstance(expr, (VarExpr, AttrExpr, IndexExpr)):\n                raise ParserError(\n                    f\"Недопустимая цель присваивания в строке {self._cur().line}\"\n                )\n            val = self._parse_expression()\n            return AssignStmt(expr, val)\n        return ExprStmt(expr)\n\n    def _parse_print(self) -> PrintStmt:\n        self._expect(\"PRINT\")\n        expr = self._parse_expression()\n        # Optional v2 terminator \"इति उद्घोषय\"\n        self._match(\"PRINT_END\")\n        return PrintStmt(expr)\n\n    def _parse_assign(self) -> AssignStmt:\n        self._expect(\"ASSIGN\")\n        # Legacy v1 form: अस्मि \"x\" 5\n        if self._cur().type == \"STRING\" and self._peek().type != \"EQUAL\":\n            name_tok = self._expect(\"STRING\")\n            val = self._parse_expression()\n            return AssignStmt(VarExpr(str(name_tok.value)), val)\n\n        # Standard v2/v3 form: भवतु x = expr  |  अस्मि obj.attr = expr  |  भवतु d[\"k\"] = expr\n        target = self._parse_postfix()\n        if not isinstance(target, (VarExpr, AttrExpr, IndexExpr)):\n            raise ParserError(\n                f\"Ожидалось имя переменной после присваивания в строке {self._cur().line}\"\n            )\n        self._expect(\"EQUAL\", \"Ожидался знак '=' в присваивании\")\n        val = self._parse_expression()\n        return AssignStmt(target, val)\n\n    def _parse_condition(self) -> ASTNode:\n        if self._match(\"LPAREN\"):\n            cond = self._parse_expression()\n            self._expect(\"RPAREN\", \"Ожидалась ')' после условия\")\n            return cond\n        return self._parse_expression()\n\n    def _parse_if(self) -> IfStmt:\n        self._expect(\"IF\")\n        cond = self._parse_condition()\n        body = self._parse_block()\n        elifs: List[Tuple[ASTNode, List[ASTNode]]] = []\n        else_body: Optional[List[ASTNode]] = None\n\n        while True:\n            self._skip_newlines()\n            if self._match(\"ELIF\"):\n                econd = self._parse_condition()\n                ebody = self._parse_block()\n                elifs.append((econd, ebody))\n            elif self._match(\"ELSE\"):\n                else_body = self._parse_block()\n                break\n            else:\n                break\n        return IfStmt(cond, body, elifs, else_body)\n\n    def _parse_while(self) -> WhileStmt:\n        self._expect(\"WHILE\")\n        cond = self._parse_condition()\n        body = self._parse_block()\n        return WhileStmt(cond, body)\n\n    def _parse_for_range(self) -> ForRangeStmt:\n        self._expect(\"FOR\")\n        has_paren = bool(self._match(\"LPAREN\"))\n        var_tok = self._expect(\"IDENT\", \"Ожидалось имя переменной цикла\")\n        self._expect(\"EQUAL\", \"Ожидался '=' в цикле पुनःपर्यन्तम्\")\n        start = self._parse_expression()\n        self._expect(\"COMMA\", \"Ожидалась запятая ',' после начального значения диапазона\")\n        end = self._parse_expression()\n        step: Optional[ASTNode] = None\n        if self._match(\"COMMA\"):\n            step = self._parse_expression()\n        if has_paren:\n            self._expect(\"RPAREN\", \"Ожидалась ')' в заголовке цикла\")\n        body = self._parse_block()\n        return ForRangeStmt(str(var_tok.value), start, end, step, body)\n\n    def _parse_foreach(self) -> ForEachStmt:\n        self._expect(\"FOREACH\")\n        has_paren = bool(self._match(\"LPAREN\"))\n        var_tok = self._expect(\"IDENT\", \"Ожидалось имя переменной в цикле प्रत्येकम्\")\n        self._expect(\"IN\", \"Ожидалось ключевое слово 'अन्तः' (внутри коллекции)\")\n        iterable = self._parse_expression()\n        if has_paren:\n            self._expect(\"RPAREN\", \"Ожидалась ')' в заголовке цикла प्रत्येकम्\")\n        body = self._parse_block()\n        return ForEachStmt(str(var_tok.value), iterable, body)\n\n    def _parse_func_def(self) -> FuncDefStmt:\n        self._expect(\"DEF\")\n        name_tok = self._expect(\"IDENT\", \"Ожидалось имя функции после कार्यम्\")\n        self._expect(\"LPAREN\", \"Ожидалась '(' после имени функции\")\n        params: List[str] = []\n        if self._cur().type != \"RPAREN\":\n            params.append(str(self._expect(\"IDENT\", \"Ожидалось имя параметра\").value))\n            while self._match(\"COMMA\"):\n                params.append(str(self._expect(\"IDENT\", \"Ожидалось имя параметра\").value))\n        self._expect(\"RPAREN\", \"Ожидалась ')' после параметров функции\")\n        body = self._parse_block()\n        return FuncDefStmt(str(name_tok.value), params, body)\n\n    def _parse_return(self) -> ReturnStmt:\n        self._expect(\"RETURN\")\n        if self._cur().type in (\"NEWLINE\", \"RBRACE\", \"EOF\"):\n            return ReturnStmt(None)\n        return ReturnStmt(self._parse_expression())\n\n    def _parse_dotted_name(self) -> str:\n        parts = [str(self._expect(\"IDENT\", \"Ожидалось имя модуля\").value)]\n        while self._match(\"DOT\"):\n            parts.append(str(self._expect(\"IDENT\", \"Ожидалось имя подмодуля после '.'\").value))\n        return \".\".join(parts)\n\n    def _parse_import(self) -> ImportStmt:\n        self._expect(\"IMPORT\")\n        module = self._parse_dotted_name()\n        alias: Optional[str] = None\n        if self._match(\"AS\"):\n            alias = str(self._expect(\"IDENT\", \"Ожидался псевдоним после यथा\").value)\n        return ImportStmt(module, alias)\n\n    def _parse_from_import(self) -> FromImportStmt:\n        self._expect(\"FROM\")\n        module = self._parse_dotted_name()\n        self._expect(\"IMPORT\", \"Ожидалось 'आनय' в конструкции 'ततः <модуль> आनय ...'\")\n        names: List[Tuple[str, Optional[str]]] = []\n        while True:\n            name = str(self._expect(\"IDENT\", \"Ожидалось импортируемое имя\").value)\n            alias = None\n            if self._match(\"AS\"):\n                alias = str(self._expect(\"IDENT\", \"Ожидался псевдоним после यथा\").value)\n            names.append((name, alias))\n            if not self._match(\"COMMA\"):\n                break\n        return FromImportStmt(module, names)\n\n    # --- Expressions (precedence climbing) ---\n\n    def _parse_expression(self) -> ASTNode:\n        return self._parse_or()\n\n    def _parse_or(self) -> ASTNode:\n        left = self._parse_and()\n        while self._match(\"OR\"):\n            right = self._parse_and()\n            left = BinOpExpr(\"or\", left, right)\n        return left\n\n    def _parse_and(self) -> ASTNode:\n        left = self._parse_not()\n        while self._match(\"AND\"):\n            right = self._parse_not()\n            left = BinOpExpr(\"and\", left, right)\n        return left\n\n    def _parse_not(self) -> ASTNode:\n        if self._match(\"NOT\"):\n            return UnaryOpExpr(\"not\", self._parse_not())\n        return self._parse_comparison()\n\n    def _parse_comparison(self) -> ASTNode:\n        left = self._parse_additive()\n        op_map = {\n            \"EQ\": \"==\",\n            \"NEQ\": \"!=\",\n            \"GT\": \">\",\n            \"LT\": \"<\",\n            \"GTE\": \">=\",\n            \"LTE\": \"<=\",\n            \"IN\": \"in\",\n        }\n        while self._cur().type in op_map:\n            tok = self._cur()\n            self.pos += 1\n            right = self._parse_additive()\n            left = BinOpExpr(op_map[tok.type], left, right)\n        return left\n\n    def _parse_additive(self) -> ASTNode:\n        left = self._parse_multiplicative()\n        while self._cur().type in (\"PLUS\", \"MINUS\"):\n            op = \"+\" if self._cur().type == \"PLUS\" else \"-\"\n            self.pos += 1\n            right = self._parse_multiplicative()\n            left = BinOpExpr(op, left, right)\n        return left\n\n    def _parse_multiplicative(self) -> ASTNode:\n        left = self._parse_unary()\n        op_map = {\"STAR\": \"*\", \"SLASH\": \"/\", \"FLOORDIV\": \"//\", \"PERCENT\": \"%\"}\n        while self._cur().type in op_map:\n            op = op_map[self._cur().type]\n            self.pos += 1\n            right = self._parse_unary()\n            left = BinOpExpr(op, left, right)\n        return left\n\n    def _parse_unary(self) -> ASTNode:\n        if self._match(\"MINUS\"):\n            return UnaryOpExpr(\"-\", self._parse_unary())\n        if self._match(\"PLUS\"):\n            return UnaryOpExpr(\"+\", self._parse_unary())\n        return self._parse_postfix()\n\n    def _parse_postfix(self) -> ASTNode:\n        node = self._parse_primary()\n        while True:\n            if self._match(\"LPAREN\"):\n                args, kwargs = self._parse_call_args()\n                node = CallExpr(node, args, kwargs)\n            elif self._match(\"DOT\"):\n                attr_tok = self._expect(\"IDENT\", \"Ожидалось имя атрибута после '.'\")\n                node = AttrExpr(node, str(attr_tok.value))\n            elif self._match(\"LBRACKET\"):\n                idx = self._parse_expression()\n                self._expect(\"RBRACKET\", \"Ожидалась ']'\")\n                node = IndexExpr(node, idx)\n            else:\n                break\n        return node\n\n    def _parse_call_args(self) -> Tuple[List[ASTNode], List[Tuple[str, ASTNode]]]:\n        args: List[ASTNode] = []\n        kwargs: List[Tuple[str, ASTNode]] = []\n        self._skip_newlines()\n        if self._cur().type != \"RPAREN\":\n            while True:\n                self._skip_newlines()\n                if self._cur().type == \"IDENT\" and self._peek().type == \"EQUAL\":\n                    k = str(self._expect(\"IDENT\").value)\n                    self._expect(\"EQUAL\")\n                    v = self._parse_expression()\n                    kwargs.append((k, v))\n                else:\n                    args.append(self._parse_expression())\n                self._skip_newlines()\n                if not self._match(\"COMMA\"):\n                    break\n                self._skip_newlines()\n                if self._cur().type == \"RPAREN\":\n                    break\n        self._expect(\"RPAREN\", \"Ожидалась ')' после аргументов вызова\")\n        return args, kwargs\n\n    def _parse_primary(self) -> ASTNode:\n        tok = self._cur()\n        if tok.type == \"NUMBER\":\n            self.pos += 1\n            return LiteralExpr(tok.value)\n        if tok.type == \"STRING\":\n            self.pos += 1\n            return LiteralExpr(tok.value)\n        if tok.type == \"TRUE\":\n            self.pos += 1\n            return LiteralExpr(True)\n        if tok.type == \"FALSE\":\n            self.pos += 1\n            return LiteralExpr(False)\n        if tok.type == \"NONE\":\n            self.pos += 1\n            return LiteralExpr(None)\n        if tok.type == \"IDENT\":\n            self.pos += 1\n            return VarExpr(str(tok.value))\n        if tok.type == \"LPAREN\":\n            self.pos += 1\n            self._skip_newlines()\n            expr = self._parse_expression()\n            self._skip_newlines()\n            self._expect(\"RPAREN\", \"Ожидалась ')'\")\n            return expr\n        if tok.type == \"LBRACKET\":\n            return self._parse_list()\n        if tok.type == \"LBRACE\":\n            return self._parse_dict()\n        raise ParserError(\n            f\"Неожиданный токен {tok.type} ({tok.value!r}) в строке {tok.line}, столбец {tok.column}\"\n        )\n\n    def _parse_list(self) -> ListExpr:\n        self._expect(\"LBRACKET\")\n        elems: List[ASTNode] = []\n        self._skip_newlines()\n        if self._cur().type != \"RBRACKET\":\n            while True:\n                self._skip_newlines()\n                elems.append(self._parse_expression())\n                self._skip_newlines()\n                if not self._match(\"COMMA\"):\n                    break\n                self._skip_newlines()\n                if self._cur().type == \"RBRACKET\":\n                    break\n        self._expect(\"RBRACKET\", \"Ожидалась ']' в списке\")\n        return ListExpr(elems)\n\n    def _parse_dict(self) -> DictExpr:\n        self._expect(\"LBRACE\")\n        pairs: List[Tuple[ASTNode, ASTNode]] = []\n        self._skip_newlines()\n        if self._cur().type != \"RBRACE\":\n            while True:\n                self._skip_newlines()\n                key = self._parse_expression()\n                self._expect(\"COLON\", \"Ожидалось ':' в словаре\")\n                val = self._parse_expression()\n                pairs.append((key, val))\n                self._skip_newlines()\n                if not self._match(\"COMMA\"):\n                    break\n                self._skip_newlines()\n                if self._cur().type == \"RBRACE\":\n                    break\n        self._expect(\"RBRACE\", \"Ожидалась '}' в словаре\")\n        return DictExpr(pairs)\n", "transpiler.py": "\"\"\"AST-to-Python transpiler for PythonSanskrit.\"\"\"\n\nfrom __future__ import annotations\n\nfrom typing import List\n\nfrom .ast_nodes import (\n    ASTNode,\n    AssignStmt,\n    AttrExpr,\n    BinOpExpr,\n    BreakStmt,\n    CallExpr,\n    ContinueStmt,\n    DictExpr,\n    ExprStmt,\n    ForEachStmt,\n    ForRangeStmt,\n    FromImportStmt,\n    FuncDefStmt,\n    IfStmt,\n    ImportStmt,\n    IndexExpr,\n    ListExpr,\n    LiteralExpr,\n    PrintStmt,\n    Program,\n    ReturnStmt,\n    UnaryOpExpr,\n    VarExpr,\n    WhileStmt,\n)\nfrom .diagnostics import SanskritSyntaxError\nfrom .lexer import Lexer\nfrom .parser import Parser\n\n\nclass Transpiler:\n    \"\"\"Translates a PythonSanskrit AST into clean Python 3 code.\"\"\"\n\n    def transpile(self, program: Program) -> str:\n        lines: List[str] = []\n        for stmt in program.statements:\n            lines.extend(self._emit_stmt(stmt, indent=0))\n        return \"\\n\".join(lines)\n\n    def _pad(self, indent: int) -> str:\n        return \"    \" * indent\n\n    def _emit_block(self, stmts: List[ASTNode], indent: int) -> List[str]:\n        if not stmts:\n            return [f\"{self._pad(indent)}pass\"]\n        out: List[str] = []\n        for s in stmts:\n            out.extend(self._emit_stmt(s, indent))\n        return out\n\n    def _emit_stmt(self, node: ASTNode, indent: int) -> List[str]:\n        p = self._pad(indent)\n        if isinstance(node, PrintStmt):\n            return [f\"{p}print({self._emit_expr(node.expr)})\"]\n        if isinstance(node, AssignStmt):\n            return [f\"{p}{self._emit_expr(node.target)} = {self._emit_expr(node.value)}\"]\n        if isinstance(node, ExprStmt):\n            return [f\"{p}{self._emit_expr(node.expr)}\"]\n        if isinstance(node, ReturnStmt):\n            if node.value is None:\n                return [f\"{p}return\"]\n            return [f\"{p}return {self._emit_expr(node.value)}\"]\n        if isinstance(node, BreakStmt):\n            return [f\"{p}break\"]\n        if isinstance(node, ContinueStmt):\n            return [f\"{p}continue\"]\n        if isinstance(node, ImportStmt):\n            if node.alias:\n                return [f\"{p}import {node.module} as {node.alias}\"]\n            return [f\"{p}import {node.module}\"]\n        if isinstance(node, FromImportStmt):\n            parts = [f\"{n} as {a}\" if a else n for n, a in node.names]\n            return [f\"{p}from {node.module} import {', '.join(parts)}\"]\n        if isinstance(node, IfStmt):\n            out = [f\"{p}if {self._emit_expr(node.condition)}:\"]\n            out.extend(self._emit_block(node.body, indent + 1))\n            for econd, ebody in node.elifs:\n                out.append(f\"{p}elif {self._emit_expr(econd)}:\")\n                out.extend(self._emit_block(ebody, indent + 1))\n            if node.else_body is not None:\n                out.append(f\"{p}else:\")\n                out.extend(self._emit_block(node.else_body, indent + 1))\n            return out\n        if isinstance(node, WhileStmt):\n            out = [f\"{p}while {self._emit_expr(node.condition)}:\"]\n            out.extend(self._emit_block(node.body, indent + 1))\n            return out\n        if isinstance(node, ForRangeStmt):\n            args = [self._emit_expr(node.start), self._emit_expr(node.end)]\n            if node.step is not None:\n                args.append(self._emit_expr(node.step))\n            out = [f\"{p}for {node.var_name} in range({', '.join(args)}):\"]\n            out.extend(self._emit_block(node.body, indent + 1))\n            return out\n        if isinstance(node, ForEachStmt):\n            out = [f\"{p}for {node.var_name} in {self._emit_expr(node.iterable)}:\"]\n            out.extend(self._emit_block(node.body, indent + 1))\n            return out\n        if isinstance(node, FuncDefStmt):\n            out = [f\"{p}def {node.name}({', '.join(node.params)}):\"]\n            out.extend(self._emit_block(node.body, indent + 1))\n            return out\n        raise TypeError(f\"Неизвестный узел оператора: {type(node).__name__}\")\n\n    def _emit_expr(self, node: ASTNode) -> str:\n        if isinstance(node, LiteralExpr):\n            return repr(node.value)\n        if isinstance(node, VarExpr):\n            return node.name\n        if isinstance(node, UnaryOpExpr):\n            if node.op == \"not\":\n                return f\"(not {self._emit_expr(node.operand)})\"\n            return f\"({node.op}{self._emit_expr(node.operand)})\"\n        if isinstance(node, BinOpExpr):\n            return f\"({self._emit_expr(node.left)} {node.op} {self._emit_expr(node.right)})\"\n        if isinstance(node, ListExpr):\n            return \"[\" + \", \".join(self._emit_expr(e) for e in node.elements) + \"]\"\n        if isinstance(node, DictExpr):\n            items = [f\"{self._emit_expr(k)}: {self._emit_expr(v)}\" for k, v in node.pairs]\n            return \"{\" + \", \".join(items) + \"}\"\n        if isinstance(node, CallExpr):\n            parts = [self._emit_expr(a) for a in node.args]\n            parts.extend(f\"{k}={self._emit_expr(v)}\" for k, v in node.kwargs)\n            return f\"{self._emit_expr(node.callee)}({', '.join(parts)})\"\n        if isinstance(node, AttrExpr):\n            return f\"{self._emit_expr(node.obj)}.{node.attr}\"\n        if isinstance(node, IndexExpr):\n            return f\"{self._emit_expr(node.obj)}[{self._emit_expr(node.index)}]\"\n        raise TypeError(f\"Неизвестный узел выражения: {type(node).__name__}\")\n\n\ndef transpile(source: str, filename: str | None = None) -> str:\n    \"\"\"Convenience helper: source (.pai) -> Python 3 source code.\n\n    Lexer/parser errors carry the source, so str(err) shows the line, a caret and a typo hint.\n    \"\"\"\n    try:\n        tokens = Lexer(source).tokenize()\n        ast_tree = Parser(tokens).parse()\n    except SanskritSyntaxError as exc:\n        raise exc.attach(source, filename)\n    return Transpiler().transpile(ast_tree)\n", "sandbox.py": "\"\"\"Safe sandboxed execution for PythonSanskrit snippets (e.g. Telegram /run).\"\"\"\n\nfrom __future__ import annotations\n\nimport ast\nimport io\nfrom contextlib import redirect_stdout\nfrom dataclasses import dataclass\nfrom typing import Any, Dict\n\nfrom .transpiler import transpile\n\n\nclass SandboxError(RuntimeError):\n    \"\"\"Raised when user code violates sandbox rules or fails at runtime.\"\"\"\n\n\nSAFE_BUILTINS: Dict[str, Any] = {\n    \"abs\": abs,\n    \"all\": all,\n    \"any\": any,\n    \"bool\": bool,\n    \"dict\": dict,\n    \"enumerate\": enumerate,\n    \"float\": float,\n    \"int\": int,\n    \"len\": len,\n    \"list\": list,\n    \"max\": max,\n    \"min\": min,\n    \"print\": print,\n    \"range\": range,\n    \"reversed\": reversed,\n    \"round\": round,\n    \"set\": set,\n    \"sorted\": sorted,\n    \"str\": str,\n    \"sum\": sum,\n    \"tuple\": tuple,\n    \"zip\": zip,\n}\n\n_FORBIDDEN_AST_NODES = (\n    ast.Import,\n    ast.ImportFrom,\n    ast.Global,\n    ast.Nonlocal,\n)\n\n\n@dataclass\nclass SandboxResult:\n    python_code: str\n    stdout: str\n\n\ndef _validate_python_ast(python_code: str) -> ast.AST:\n    tree = ast.parse(python_code, mode=\"exec\")\n    for node in ast.walk(tree):\n        if isinstance(node, _FORBIDDEN_AST_NODES):\n            raise SandboxError(\"Импорт модулей запрещён в режиме песочницы (/run).\")\n        if isinstance(node, ast.Attribute) and node.attr.startswith(\"__\"):\n            raise SandboxError(f\"Доступ к служебному атрибуту {node.attr!r} запрещён в песочнице.\")\n        if isinstance(node, ast.Name) and node.id.startswith(\"__\"):\n            raise SandboxError(f\"Использование служебного имени {node.id!r} запрещено в песочнице.\")\n    return tree\n\n\ndef run_safe(source: str, *, max_output_chars: int = 2000) -> SandboxResult:\n    \"\"\"Transpile and run a .pai snippet with restricted builtins and no imports.\"\"\"\n    if len(source) > 4000:\n        raise SandboxError(\"Код слишком длинный (максимум 4000 символов).\")\n\n    python_code = transpile(source)\n    tree = _validate_python_ast(python_code)\n    compiled = compile(tree, \"<python_sandbox>\", \"exec\")\n\n    buf = io.StringIO()\n    env: Dict[str, Any] = {\"__builtins__\": dict(SAFE_BUILTINS)}\n    try:\n        with redirect_stdout(buf):\n            exec(compiled, env, env)  # noqa: S102 - AST & builtins are restricted above\n    except Exception as exc:\n        raise SandboxError(f\"Ошибка выполнения: {type(exc).__name__}: {exc}\") from exc\n\n    output = buf.getvalue()\n    if len(output) > max_output_chars:\n        output = output[:max_output_chars] + \"\\n... (вывод обрезан)\"\n    return SandboxResult(python_code=python_code, stdout=output)\n", "script_convert.py": "\"\"\"Two-way converter between Devanagari and Latin keyword spellings (v3.2).\n\nThe conversion works on the raw source text, token by token, using the same\nlexical rules as the lexer. Only keyword spellings are rewritten: string\nliterals, comments, identifiers, numbers, operators and whitespace are copied\nunchanged, so the layout of the file is preserved.\n\"\"\"\n\nfrom __future__ import annotations\n\nfrom typing import List, Literal, Tuple\n\nfrom .lexer import _is_ident_part, _is_ident_start\nfrom .tokens import KEYWORDS, LATIN_ALIASES, LATIN_CANONICAL\n\nTarget = Literal[\"devanagari\", \"latin\"]\n\n# (start, end, kind) where kind is \"kw\" for a keyword spelling, otherwise \"raw\".\nSpan = Tuple[int, int, str]\n\n_MULTI_DEV = sorted((k for k in KEYWORDS if \" \" in k), key=len, reverse=True)\n_MULTI_LATIN = sorted((k for k in LATIN_ALIASES if \" \" in k), key=len, reverse=True)\n\n\ndef _scan(source: str) -> List[Span]:\n    \"\"\"Split source into spans, marking keyword spellings (Devanagari or Latin).\"\"\"\n    spans: List[Span] = []\n    i, n = 0, len(source)\n    raw_start = 0\n\n    def flush(until: int) -> None:\n        if until > raw_start:\n            spans.append((raw_start, until, \"raw\"))\n\n    while i < n:\n        ch = source[i]\n        if ch == \"#\":\n            j = source.find(\"\\n\", i)\n            i = n if j == -1 else j\n            continue\n        if ch in ('\"', \"'\"):\n            j = i + 1\n            while j < n:\n                if source[j] == \"\\\\\":\n                    j += 2\n                    continue\n                if source[j] == ch or source[j] == \"\\n\":\n                    j += 1\n                    break\n                j += 1\n            i = min(j, n)\n            continue\n\n        matched = None\n        for kw in _MULTI_DEV + _MULTI_LATIN:\n            if source.startswith(kw, i):\n                after = source[i + len(kw)] if i + len(kw) < n else \"\"\n                before_ok = i == 0 or not _is_ident_part(source[i - 1])\n                if before_ok and (not after or not _is_ident_part(after)):\n                    matched = kw\n                    break\n        if matched:\n            flush(i)\n            spans.append((i, i + len(matched), \"kw\"))\n            i += len(matched)\n            raw_start = i\n            continue\n\n        if _is_ident_start(ch) and (i == 0 or not _is_ident_part(source[i - 1])):\n            j = i + 1\n            while j < n and _is_ident_part(source[j]):\n                j += 1\n            word = source[i:j]\n            if word in KEYWORDS or word in LATIN_ALIASES:\n                flush(i)\n                spans.append((i, j, \"kw\"))\n                raw_start = j\n            i = j\n            continue\n        if _is_ident_part(ch):\n            j = i + 1\n            while j < n and _is_ident_part(source[j]):\n                j += 1\n            i = j\n            continue\n        i += 1\n    flush(n)\n    return spans\n\n\ndef _rewrite(word: str, target: str) -> str:\n    if target == \"devanagari\":\n        return LATIN_ALIASES.get(word, word)\n    if word in LATIN_CANONICAL:\n        return LATIN_CANONICAL[word]\n    if word in LATIN_ALIASES:  # non-canonical Latin spelling -> canonical ASCII\n        return LATIN_CANONICAL[LATIN_ALIASES[word]]\n    return word\n\n\ndef convert_script(source: str, target: Target = \"devanagari\") -> str:\n    \"\"\"Rewrite keyword spellings in source to target ('devanagari' or 'latin').\n\n    Strings and comments are never modified. The conversion is idempotent.\n    \"\"\"\n    if target not in (\"devanagari\", \"latin\"):\n        raise ValueError(\"target must be 'devanagari' or 'latin'\")\n    bom = \"\"\n    if source.startswith(\"\\ufeff\"):\n        bom, source = \"\\ufeff\", source[1:]\n    out: List[str] = []\n    for start, end, kind in _scan(source):\n        piece = source[start:end]\n        out.append(_rewrite(piece, target) if kind == \"kw\" else piece)\n    return bom + \"\".join(out)\n\n\ndef detect_script(source: str) -> str:\n    \"\"\"Return 'latin' if the source mostly uses Latin keyword spellings, else 'devanagari'.\"\"\"\n    body = source.lstrip(\"\\ufeff\")\n    latin = dev = 0\n    for start, end, kind in _scan(body):\n        if kind != \"kw\":\n            continue\n        if body[start:end] in KEYWORDS:\n            dev += 1\n        else:\n            latin += 1\n    return \"latin\" if latin > dev else \"devanagari\"\n"}</script>
+<script>
+(function () {
+  "use strict";
+  var EXAMPLES = {
+    hello: "# Приветствие\nअस्ति \"नमस्ते विश्व! (Привет, мир!)\"\n",
+    fib: "# Функции и рекурсия\nकार्यम् fib(n) {\n    यदि (n न्यूनसमम् 1) {\n        प्रत्यावर्तय n\n    }\n    प्रत्यावर्तय fib(n - 1) + fib(n - 2)\n}\n\nभवतु results = []\nपुनःपर्यन्तम् (i = 0, 8) {\n    results.append(fib(i))\n}\nअस्ति results\n",
+    loops: "# Цикл и условия\nभवतु x = 5\n\nयदि (x अधिकम् 0) {\n    अस्ति \"x положительно\"\n} अन्यथायदि (x समम् 0) {\n    अस्ति \"x равно нулю\"\n} अन्यथा {\n    अस्ति \"x отрицательно\"\n}\n\nपुनः (x अधिकम् 0) {\n    अस्ति x\n    भवतु x = x - 1\n}\n\nभवतु total = 0\nपुनःपर्यन्तम् (i = 1, 6) {\n    भवतु total = total + i\n}\nअस्ति total\n",
+    latin: "# Latin transliteration: no Devanagari keyboard needed\nbhavatu items = [4, 8, 15, 16, 23, 42]\nbhavatu total = 0\npratyekam n antah items {\n    yadi (n adhikam 10 cha n nyunasamam 40) {\n        total = total + n\n    }\n}\nasti \"sum =\"\nasti total\n",
+    func: "# Функция и список\nकार्यम् factorial(n) {\n    भवतु result = 1\n    पुनःपर्यन्तम् (i = 2, n + 1) {\n        भवतु result = result * i\n    }\n    प्रत्यावर्तय result\n}\n\nप्रत्येकम् k अन्तः [3, 5, 7] {\n    अस्ति factorial(k)\n}\n"
+  };
+  var KEYS = [
+    ["अस्ति", "asti"], ["भवतु", "bhavatu"], ["यदि", "yadi"], ["अन्यथायदि", "anyathayadi"],
+    ["अन्यथा", "anyatha"], ["पुनः", "punah"], ["पुनःपर्यन्तम्", "punahparyantam"], ["प्रत्येकम्", "pratyekam"],
+    ["अन्तः", "antah"], ["कार्यम्", "karyam"], ["प्रत्यावर्तय", "pratyavartaya"], ["सत्यम्", "satyam"],
+    ["असत्यम्", "asatyam"], ["शून्यम्", "shunyam"], ["च", "cha"], ["वा", "va"], ["न", "na"],
+    ["समम्", "samam"], ["असमम्", "asamam"], ["अधिकम्", "adhikam"], ["न्यूनम्", "nyunam"],
+    ["अधिकसमम्", "adhikasamam"], ["न्यूनसमम्", "nyunasamam"], ["विरामः", "viramah"], ["अनुवर्तय", "anuvartaya"],
+    ["इति उद्घोषय", "iti udghoshaya"], ["{", "{"], ["}", "}"]
+  ];
+
+  var editor = document.getElementById("editor");
+  var pyOut = document.getElementById("pyOut");
+  var stdOut = document.getElementById("stdOut");
+  var statusText = document.getElementById("statusText");
+  var dot = document.getElementById("dot");
+  var runBtn = document.getElementById("run");
+  var convertBtn = document.getElementById("convert");
+  var pyodide = null;
+  var api = null;
+
+  function setStatus(text, state) {
+    statusText.textContent = text;
+    dot.className = "dot" + (state ? " " + state : "");
+  }
+  function show(el, text, cls) {
+    el.textContent = text;
+    el.className = "out" + (cls ? " " + cls : "");
+  }
+
+  var kb = document.getElementById("keyboard");
+  KEYS.forEach(function (pair) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "key";
+    b.setAttribute("data-insert", pair[0]);
+    var d = document.createElement("span");
+    d.className = "dev";
+    d.textContent = pair[0];
+    b.appendChild(d);
+    if (pair[1] !== pair[0]) {
+      var l = document.createElement("span");
+      l.className = "lat";
+      l.textContent = pair[1];
+      b.appendChild(l);
+    }
+    b.addEventListener("mousedown", function (e) { e.preventDefault(); });
+    b.addEventListener("click", function () { insertAtCursor(pair[0]); });
+    kb.appendChild(b);
+  });
+
+  function insertAtCursor(text) {
+    var start = editor.selectionStart == null ? editor.value.length : editor.selectionStart;
+    var end = editor.selectionEnd == null ? start : editor.selectionEnd;
+    var before = editor.value.slice(0, start);
+    var after = editor.value.slice(end);
+    var ins = text;
+    if (before && !/\s$/.test(before) && !/^[{}]/.test(text)) ins = " " + ins;
+    if (!/^[{}]$/.test(text) && (!after || !/^\s/.test(after))) ins = ins + " ";
+    editor.value = before + ins + after;
+    var pos = before.length + ins.length;
+    editor.focus();
+    editor.setSelectionRange(pos, pos);
+  }
+
+  editor.addEventListener("keydown", function (e) {
+    if (e.key === "Tab") {
+      e.preventDefault();
+      insertAtCursor("    ");
+    } else if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      runBtn.click();
+    }
+  });
+
+  document.getElementById("example").addEventListener("change", function (e) {
+    editor.value = EXAMPLES[e.target.value] || "";
+    show(pyOut, "Нажмите «Запустить».", "muted");
+    show(stdOut, "Здесь появится результат выполнения.", "muted");
+  });
+
+  document.getElementById("clear").addEventListener("click", function () {
+    editor.value = "";
+    show(pyOut, "Нажмите «Запустить».", "muted");
+    show(stdOut, "Здесь появится результат выполнения.", "muted");
+    editor.focus();
+  });
+
+  document.getElementById("copy").addEventListener("click", function () {
+    var text = pyOut.classList.contains("muted") ? "" : pyOut.textContent;
+    if (!text) { setStatus(pyodide ? "Сначала нажмите «Запустить»" : statusText.textContent, pyodide ? "ready" : ""); return; }
+    function done() { setStatus("Python скопирован · Copied", "ready"); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else { fallback(); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (err) { setStatus("Не удалось скопировать", "error"); }
+      document.body.removeChild(ta);
+    }
+  });
+
+  convertBtn.addEventListener("click", function () {
+    if (!api) { setStatus("Python ещё загружается, подождите…", ""); return; }
+    try {
+      var res = JSON.parse(api.convert(editor.value));
+      editor.value = res.source;
+      setStatus(res.script === "latin" ? "Переписано латиницей · Latin" : "Переписано деванагари · Devanagari", "ready");
+    } catch (err) {
+      setStatus("Ошибка конвертации: " + err, "error");
+    }
+  });
+
+  runBtn.addEventListener("click", function () {
+    if (!api) { setStatus("Python ещё загружается, подождите…", ""); return; }
+    if (!editor.value.trim()) { show(stdOut, "Редактор пуст.", "muted"); return; }
+    try {
+      var res = JSON.parse(api.run(editor.value));
+      if (res.python) show(pyOut, res.python, ""); else show(pyOut, "—", "muted");
+      if (res.ok) {
+        show(stdOut, res.stdout === "" ? "(программа ничего не вывела)" : res.stdout, res.stdout === "" ? "muted" : "");
+      } else {
+        show(stdOut, res.error, "error");
+      }
+    } catch (err) {
+      show(stdOut, String(err), "error");
+    }
+  });
+
+  editor.value = EXAMPLES.hello;
+
+  var BRIDGE = [
+    "import json",
+    "from python_sanskrit.transpiler import transpile",
+    "from python_sanskrit.sandbox import run_safe",
+    "from python_sanskrit.script_convert import convert_script, detect_script",
+    "",
+    "def _pg_run(source):",
+    "    try:",
+    "        python_code = transpile(source)",
+    "    except Exception as exc:",
+    "        return json.dumps({'ok': False, 'python': '', 'stdout': '', 'error': str(exc)})",
+    "    try:",
+    "        result = run_safe(source)",
+    "        return json.dumps({'ok': True, 'python': python_code, 'stdout': result.stdout, 'error': ''})",
+    "    except Exception as exc:",
+    "        return json.dumps({'ok': False, 'python': python_code, 'stdout': '', 'error': str(exc)})",
+    "",
+    "def _pg_convert(source):",
+    "    current = detect_script(source)",
+    "    target = 'devanagari' if current == 'latin' else 'latin'",
+    "    return json.dumps({'source': convert_script(source, target), 'script': target})",
+    ""
+  ].join("\n");
+
+  async function boot() {
+    try {
+      var sources = JSON.parse(document.getElementById("py-sources").textContent);
+      pyodide = await loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.29.5/full/" });
+      pyodide.FS.mkdirTree("/home/pyodide/python_sanskrit");
+      Object.keys(sources).forEach(function (name) {
+        pyodide.FS.writeFile("/home/pyodide/python_sanskrit/" + name, sources[name]);
+      });
+      pyodide.runPython(BRIDGE);
+      api = {
+        run: pyodide.globals.get("_pg_run"),
+        convert: pyodide.globals.get("_pg_convert")
+      };
+      window.pythonSanskritReady = true;
+      setStatus("Готово · Ready", "ready");
+    } catch (err) {
+      window.pythonSanskritReady = false;
+      setStatus("Не удалось загрузить Pyodide: " + (err && err.message ? err.message : err), "error");
+    }
+  }
+
+  var s = document.createElement("script");
+  s.src = "https://cdn.jsdelivr.net/pyodide/v0.29.5/full/pyodide.js";
+  s.onload = boot;
+  s.onerror = function () { setStatus("Не удалось загрузить Pyodide (нет сети?)", "error"); };
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

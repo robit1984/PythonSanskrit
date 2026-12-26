@@ -15,7 +15,7 @@
 
 ---
 
-## Ключевые возможности (v3.1)
+## Ключевые возможности (v3.2)
 
 - **Строгий компиляторный пайплайн:** предсказуемая грамматика, явные сообщения об ошибках с номерами строк и колонок (`LexerError`, `ParserError`), полная обратная совместимость с синтаксисом v1 и v2.
 - **Полный набор языковых конструкций:** присваивание (`भवतु`, `अस्मि`), вывод (`अस्ति`), ветвления (`यदि` / `अन्यथायदि` / `अन्यथा`), циклы (`पुनः`, `पुनःपर्यन्तम्`, `प्रत्येकम् ... अन्तः`), функции (`कार्यम्`, `प्रत्यावर्तय`), импорты Python-модулей (`आनय`, `ततः ... आनय`), коллекции, методы, арифметика и логика (`च`, `वा`, `न`).
@@ -111,6 +111,71 @@ pytest -v
 
 ---
 
+## Что нового в v3.2
+
+### Латинская запись ключевых слов и конвертер `fmt`
+
+Ключевые слова можно писать латиницей: ASCII-транслитерацией (`asti`, `bhavatu`, `yadi`, `punah`, `karyam`) или IAST с диакритикой (`punaḥ`, `kāryam`, `śūnyam`). Деванагари и латиницу можно смешивать в одном файле. Латинские написания становятся зарезервированными словами, поэтому не используйте их как имена переменных.
+
+```pai
+bhavatu x = 5
+yadi (x adhikam 0) {
+    asti "x положительно"
+}
+```
+
+Конвертер переписывает только ключевые слова; строки в кавычках и комментарии не меняются:
+
+```bash
+python-sanskrit fmt program.pai --to-latin          # вывести латинскую версию
+python-sanskrit fmt program.pai --to-devanagari     # вывести версию на деванагари
+python-sanskrit fmt program.pai --to-latin --in-place   # переписать сам файл
+```
+
+Из Python: `from python_sanskrit import convert_script`, затем `convert_script(source, "latin")` или `convert_script(source, "devanagari")`.
+
+### Интерактивный REPL
+
+```bash
+python-sanskrit repl
+```
+
+```text
+pai> bhavatu x = 6
+pai> x * 7
+42
+pai> यदि (x अधिकम् 2) {
+...      अस्ति "да"
+...  }
+да
+pai> :py
+pai> :exit
+```
+
+Переменные и функции сохраняются между строками. Код выполняется в том же ограниченном окружении, что и песочница: импорты и служебные `__`-атрибуты запрещены. Команды: `:help`, `:py` (Python последнего ввода), `:keywords`, `:reset`, `:exit` / `:quit`.
+
+### Построчный разбор `explain`
+
+```bash
+python-sanskrit explain examples/fibonacci.pai
+```
+
+```text
+   | .pai                                  | Python
+---+---------------------------------------+-------
+ 2 | कार्यम् fib(n) {                        | def fib(n):
+ 3 |     यदि (n न्यूनसमम् 1) {                | if (n <= 1):
+ 4 |         प्रत्यावर्तय n                   | return n
+```
+
+### Веб-плейграунд
+
+Статическая страница [`docs/index.html`](docs/index.html) запускает PythonSanskrit прямо в браузере через Pyodide. В ней есть готовые примеры, экранная клавиатура ключевых слов на деванагари, переключение «Деванагари ↔ Латиница» и две панели: сгенерированный Python и вывод программы.
+
+Чтобы опубликовать её на GitHub Pages: **Settings → Pages → Build and deployment → Deploy from a branch**, ветка `main`, папка `/docs`. После публикации страница будет доступна по адресу `https://robit1984.github.io/PythonSanskrit/`. Для загрузки Pyodide нужен интернет. Локально страницу можно открыть через `python -m http.server` из корня репозитория.
+
+---
+
 ## Дружелюбные ошибки (v3.1)
 
 Ошибки лексера и парсера показывают строку и столбец, саму строку кода с указателем `^` и подсказку, если в ключевом слове опечатка (по Деванагари и по латинской транслитерации). CLI печатает ошибку без Python traceback и завершается с кодом `1`.
@@ -139,6 +204,7 @@ Hint (line 2): did you mean 'यदि' (yadi)?
 PythonSanskrit/
 ├── .github/workflows/tests.yml     # CI-проверка на Python 3.10–3.13
 ├── docs/grammar.md                 # Спецификация грамматики DSL
+├── docs/index.html                 # Веб-плейграунд для GitHub Pages (Pyodide)
 ├── examples/
 │   ├── hello.pai                   # Базовый пример (совместимость v1)
 │   ├── basics_v2.pai               # Условия, циклы, функции
@@ -152,6 +218,9 @@ PythonSanskrit/
 │   ├── parser.py                   # Рекурсивный парсер
 │   ├── transpiler.py               # Генератор кода Python 3
 │   ├── diagnostics.py              # Дружелюбные ошибки и подсказки опечаток
+│   ├── script_convert.py           # Конвертер деванагари ↔ латиница (v3.2)
+│   ├── explain.py                  # Построчный разбор .pai → Python (v3.2)
+│   ├── repl.py                     # Интерактивная оболочка REPL (v3.2)
 │   ├── sandbox.py                  # Изолированная песочница выполнения
 │   ├── telegram_runtime.py         # Zero-dependency рантайм Telegram Bot API
 │   └── cli.py                      # Интерфейс командной строки
@@ -182,7 +251,7 @@ PythonSanskrit/
 Pipeline: **Lexer (Unicode / Devanagari) → Parser (AST) → Python 3 Transpiler → Execution / Safe Sandbox**.  
 Zero external runtime dependencies — runs purely on the Python 3.10+ standard library.
 
-### Highlights (v3.1)
+### Highlights (v3.2)
 
 - **Strict compiler pipeline:** clean AST, line/column diagnostics (`LexerError`, `ParserError`), backward-compatible with v1/v2 `.pai` scripts.
 - **Full language surface:** variables (`भवतु`, `अस्मि`), output (`अस्ति`), conditionals (`यदि` / `अन्यथायदि` / `अन्यथा`), loops (`पुनः`, `पुनःपर्यन्तम्`, `प्रत्येकम् ... अन्तः`), functions (`कार्यम्`, `प्रत्यावर्तय`), Python imports (`आनय`, `ततः ... आनय`), collections, arithmetic, and boolean logic (`च`, `वा`, `न`).
@@ -213,6 +282,14 @@ cp .env.example .env
 # Set TELEGRAM_BOT_TOKEN=<your_bot_token> in .env
 python-sanskrit bot examples/telegram_bot.pai
 ```
+
+### What's new in v3.2
+
+- **Latin keywords.** Keywords can be written in ASCII transliteration (`asti`, `bhavatu`, `yadi`, `punah`, `karyam`) or IAST with diacritics (`punaḥ`, `kāryam`, `śūnyam`). Latin spellings are reserved words.
+- **`fmt` converter.** `python-sanskrit fmt file.pai --to-latin | --to-devanagari [--in-place]` rewrites keyword spellings only; strings and comments stay unchanged. Python API: `convert_script(source, target)`.
+- **REPL.** `python-sanskrit repl` keeps variables between lines, accepts Devanagari and Latin, and supports `:help`, `:py`, `:keywords`, `:reset`, `:exit`.
+- **`explain`.** `python-sanskrit explain file.pai` prints each source line next to the Python generated from it.
+- **Web playground.** [`docs/index.html`](docs/index.html) runs PythonSanskrit in the browser with Pyodide. Enable GitHub Pages from branch `main`, folder `/docs`.
 
 ### Friendly diagnostics (v3.1)
 

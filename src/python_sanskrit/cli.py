@@ -12,6 +12,8 @@ from .lexer import LexerError
 from .parser import ParserError
 from .telegram_runtime import format_keywords_table
 from .transpiler import transpile
+from .explain import format_explain
+from .script_convert import convert_script
 
 
 def run_file(path: Path, *, extra_globals: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
@@ -50,6 +52,21 @@ def build_parser() -> argparse.ArgumentParser:
     )
 
     sub.add_parser("keywords", help="Показать таблицу санскритских ключевых слов")
+
+    p_fmt = sub.add_parser(
+        "fmt",
+        help="Переписать ключевые слова в деванагари или латиницу (строки и комментарии не меняются)",
+    )
+    p_fmt.add_argument("file", type=Path, help="Путь к .pai файлу")
+    direction = p_fmt.add_mutually_exclusive_group(required=True)
+    direction.add_argument("--to-devanagari", action="store_true", help="Латинские ключевые слова -> деванагари")
+    direction.add_argument("--to-latin", action="store_true", help="Ключевые слова деванагари -> латиница (ASCII)")
+    p_fmt.add_argument("--in-place", action="store_true", help="Записать результат в тот же файл")
+
+    sub.add_parser("repl", help="Интерактивная оболочка (деванагари и латиница)")
+
+    p_ex = sub.add_parser("explain", help="Построчный разбор: строка .pai -> сгенерированный Python")
+    p_ex.add_argument("file", type=Path, help="Путь к .pai файлу")
     return p
 
 
@@ -61,12 +78,32 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(format_keywords_table())
         return 0
 
+    if args.command == "repl":
+        from .repl import run_repl
+        return run_repl()
+
     file_path: Path = args.file
     if not file_path.is_file():
         print(f"Файл не найден: {file_path}", file=sys.stderr)
         return 2
 
     try:
+        if args.command == "fmt":
+            source = file_path.read_text(encoding="utf-8")
+            target = "devanagari" if args.to_devanagari else "latin"
+            result = convert_script(source, target)
+            if args.in_place:
+                if result != source:
+                    file_path.write_text(result, encoding="utf-8", newline="")
+                print(f"Готово: {file_path} -> {target}")
+            else:
+                sys.stdout.write(result)
+            return 0
+
+        if args.command == "explain":
+            print(format_explain(file_path.read_text(encoding="utf-8"), filename=str(file_path)))
+            return 0
+
         if args.command == "transpile":
             py_code = transpile(file_path.read_text(encoding="utf-8"), filename=str(file_path))
             if args.output:

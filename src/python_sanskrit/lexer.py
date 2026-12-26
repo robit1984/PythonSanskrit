@@ -6,7 +6,7 @@ import unicodedata
 from typing import List
 
 from .diagnostics import SanskritSyntaxError
-from .tokens import KEYWORDS, Token
+from .tokens import KEYWORDS, LATIN_ALIASES, Token
 
 
 class LexerError(SanskritSyntaxError):
@@ -37,6 +37,17 @@ _MULTI_WORD_KEYWORDS = sorted(
     reverse=True,
 )
 _SINGLE_WORD_KEYWORDS = {k: v for k, v in KEYWORDS.items() if " " not in k}
+
+# v3.2: Latin aliases resolve to the same token types as their Devanagari keywords.
+for _alias, _dev in LATIN_ALIASES.items():
+    if " " not in _alias:
+        _SINGLE_WORD_KEYWORDS.setdefault(_alias, KEYWORDS[_dev])
+_MULTI_WORD_KEYWORDS = sorted(
+    list(_MULTI_WORD_KEYWORDS)
+    + [(a, KEYWORDS[d]) for a, d in LATIN_ALIASES.items() if " " in a],
+    key=lambda kv: len(kv[0]),
+    reverse=True,
+)
 
 _TWO_CHAR_OPS = {
     "==": "EQ",
