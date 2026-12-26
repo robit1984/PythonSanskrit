@@ -1,6 +1,7 @@
 """Tests for PythonSanskrit v3.2: Latin keywords, fmt converter, explain and REPL."""
 
 import io
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -244,3 +245,103 @@ def test_repl_session_direct():
     s.reset()
     with pytest.raises(Exception):
         s.run("asti a")
+
+
+# --- Heritage examples: Piṅgala's binary rhythm and Pāṇini's sandhi rules ---
+
+from python_sanskrit.sandbox import run_safe
+
+HERITAGE_FILES = ["pingala_binary.pai", "panini_sandhi.pai"]
+CHANGED_FILES = [
+    ROOT / "README.md",
+    ROOT / "docs" / "index.html",
+    EXAMPLES / "pingala_binary.pai",
+    EXAMPLES / "panini_sandhi.pai",
+    Path(__file__).resolve(),
+]
+
+
+def test_pingala_binary_runs_in_sandbox():
+    source = (EXAMPLES / "pingala_binary.pai").read_text(encoding="utf-8")
+    assert len(source) <= 4000  # лимит песочницы
+    out = run_safe(source).stdout
+    assert "Двоичный ритм Пингалы" in out
+    assert "  0   |   000    | ल ल ल | 3 слога, долгих: 0" in out
+    assert "  5   |   101    | ग ल ग | 3 слога, долгих: 2" in out
+    assert "  7   |   111    | ग ग ग | 3 слога, долгих: 3" in out
+    assert "Меру-прастара" in out
+    rows = [
+        line.split("(")[0].split()
+        for line in out.split("Меру-прастара")[1].splitlines()
+        if line.strip()[:1].isdigit()
+    ]
+    assert rows == [
+        ["1"],
+        ["1", "1"],
+        ["1", "2", "1"],
+        ["1", "3", "3", "1"],
+        ["1", "4", "6", "4", "1"],
+        ["1", "5", "10", "10", "5", "1"],
+    ]
+
+
+def test_panini_sandhi_runs_in_sandbox():
+    source = (EXAMPLES / "panini_sandhi.pai").read_text(encoding="utf-8")
+    assert len(source) <= 4000
+    out = run_safe(source).stdout
+    assert "महा + इन्द्र → महेन्द्र" in out
+    assert "सूर्य + उदय → सूर्योदय" in out
+    assert "हिम + आलय → हिमालय" in out
+    assert "mahā + indra · Великий Индра" in out
+    assert "sūrya + udaya · Восход солнца" in out
+    assert "hima + ālaya · Обитель снегов — Гималаи" in out
+    assert "а/а̄ + и/ӣ → э" in out
+    assert "а/а̄ + у/ӯ → о" in out
+    assert "а/а̄ + а/а̄ → а̄" in out
+
+
+@pytest.mark.parametrize("name", HERITAGE_FILES)
+def test_heritage_examples_latin_roundtrip_and_same_output(name):
+    source = (EXAMPLES / name).read_text(encoding="utf-8")
+    latin = convert_script(source, "latin")
+    assert latin != source
+    assert detect_script(latin) == "latin"
+    assert transpile(latin) == transpile(source)
+    assert convert_script(latin, "devanagari") == source
+    assert run_safe(latin).stdout == run_safe(source).stdout
+
+
+@pytest.mark.parametrize("name", HERITAGE_FILES)
+def test_heritage_examples_cli_run_and_explain(name, capsys):
+    path = EXAMPLES / name
+    assert cli_main(["run", str(path)]) == 0
+    assert run_safe(path.read_text(encoding="utf-8")).stdout in capsys.readouterr().out
+    assert cli_main(["explain", str(path)]) == 0
+    assert "def " in capsys.readouterr().out
+
+
+def test_playground_contains_heritage_examples_and_buttons():
+    html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+    for name in HERITAGE_FILES:
+        source = (EXAMPLES / name).read_text(encoding="utf-8")
+        assert json.dumps(source, ensure_ascii=False) in html
+    assert 'id="openPingala"' in html and "Открыть пример Пингалы" in html
+    assert 'id="openPanini"' in html and "Открыть пример Панини" in html
+    assert "Наследие: от Панини и Пингалы к Python" in html
+    assert 'value="pingala"' in html and 'value="panini"' in html
+
+
+def test_readme_has_heritage_section_in_both_languages():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "## Код, которому 2500 лет: Панини, Пингала и тайна формального языка" in readme
+    assert "### Code Written 2,500 Years Ago: Pāṇini, Piṅgala, and the Formal Language Mystery" in readme
+    assert "examples/pingala_binary.pai" in readme and "examples/panini_sandhi.pai" in readme
+    assert "शून्यम्" in readme
+
+
+def test_changed_files_have_no_space_agency_mentions():
+    import re
+
+    for path in CHANGED_FILES:
+        text = path.read_text(encoding="utf-8")
+        assert not re.search(r"\b" + "NA" + "SA" + r"\b|" + "НА" + "СА", text, flags=re.IGNORECASE), path.name

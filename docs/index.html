@@ -132,6 +132,28 @@
     .keyboard button { min-width: 0; }
     textarea#editor { min-height: 280px; }
   }
+
+  .heritage-lead { margin: 0 0 14px; font-size: 16px; color: var(--text); max-width: 980px; }
+  .heritage-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .heritage-card {
+    background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px;
+    padding: 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0;
+  }
+  .heritage-card h3 { margin: 0; font-size: 18px; line-height: 1.3; }
+  .heritage-card .dev-title { color: var(--accent); font-size: 20px; font-weight: 600; }
+  .heritage-card p { margin: 0; font-size: 15px; line-height: 1.5; }
+  .heritage-card .era { color: var(--muted); font-size: 15px; }
+  .heritage-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .heritage-actions button { background: #2B5278; border-color: #3A6A99; color: #FFFFFF; font-weight: 600; }
+  .heritage-actions button:hover { background: #34618C; }
+  .heritage-actions button.primary { background: var(--accent); border-color: var(--accent); color: #0E1621; }
+  .heritage-actions button.primary:hover { background: var(--accent-hover); }
+  @media (max-width: 960px) {
+    .heritage-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 480px) {
+    .heritage-actions button { flex: 1 1 100%; }
+  }
 </style>
 </head>
 <body>
@@ -156,6 +178,8 @@
         <option value="loops">Цикл и условия · Loops &amp; conditions</option>
         <option value="latin">Пример на латинице · Latin example</option>
         <option value="func">Функция и список · Function &amp; list</option>
+        <option value="pingala">Двоичный ритм Пингалы · Piṅgala's binary rhythm</option>
+        <option value="panini">Правила сандхи Панини · Pāṇini's sandhi rules</option>
       </select>
     </div>
     <div class="group">
@@ -195,6 +219,35 @@
     </div>
   </main>
 
+  <section class="panel heritage" id="heritage" aria-labelledby="heritageTitle">
+    <h2 id="heritageTitle">Наследие: от Панини и Пингалы к Python <small>Heritage</small></h2>
+    <p class="heritage-lead">За две с половиной тысячи лет до кремния, внутри живого санскрита, уже работали строгие правила подстановки, рекурсия и двоичный перебор. Эти два примера написаны на PythonSanskrit и выполняются прямо здесь, в браузере.</p>
+    <div class="heritage-grid">
+      <article class="heritage-card">
+        <span class="dev-title" lang="sa">अष्टाध्यायी</span>
+        <h3>Панини</h3>
+        <p class="era">«Аштадхьяи», ~IV–V в. до н. э.</p>
+        <p>Около 3 959 кратких сутр: контекстные подстановки, метаправила и рекурсия. Формальная грамматика, удивительно близкая к нотации Бэкуса — Наура (BNF), которой описывают языки программирования.</p>
+      </article>
+      <article class="heritage-card">
+        <span class="dev-title" lang="sa">छन्दःशास्त्र</span>
+        <h3>Пингала</h3>
+        <p class="era">«Чхандахшастра», ~III–II в. до н. э.</p>
+        <p>Короткий слог ल (лагху) и долгий ग (гуру) как два знака, 0 и 1. Перебор ритмов, двоичный счёт и «гора Меру» — треугольник чисел, который в Европе позже назвали треугольником Паскаля.</p>
+      </article>
+      <article class="heritage-card">
+        <span class="dev-title" lang="sa">शून्य</span>
+        <h3>Шунья — ноль</h3>
+        <p class="era">Арьябхата и Брахмагупта, V–VII вв.</p>
+        <p>Позиционная запись и правила действий с нулём, शून्य («пустота»). В PythonSanskrit слово शून्यम् — ключевое слово для пустого значения None.</p>
+      </article>
+    </div>
+    <div class="heritage-actions">
+      <button id="openPingala" class="primary" type="button">Открыть пример Пингалы</button>
+      <button id="openPanini" class="secondary" type="button">Открыть пример Панини</button>
+    </div>
+  </section>
+
   <footer class="panel footer">
     <span>PythonSanskrit v3.2 · MIT License</span>
     <span>Выполнение в песочнице Pyodide: без импортов и доступа к файлам.</span>
@@ -210,6 +263,8 @@
     fib: "# Функции и рекурсия\nकार्यम् fib(n) {\n    यदि (n न्यूनसमम् 1) {\n        प्रत्यावर्तय n\n    }\n    प्रत्यावर्तय fib(n - 1) + fib(n - 2)\n}\n\nभवतु results = []\nपुनःपर्यन्तम् (i = 0, 8) {\n    results.append(fib(i))\n}\nअस्ति results\n",
     loops: "# Цикл и условия\nभवतु x = 5\n\nयदि (x अधिकम् 0) {\n    अस्ति \"x положительно\"\n} अन्यथायदि (x समम् 0) {\n    अस्ति \"x равно нулю\"\n} अन्यथा {\n    अस्ति \"x отрицательно\"\n}\n\nपुनः (x अधिकम् 0) {\n    अस्ति x\n    भवतु x = x - 1\n}\n\nभवतु total = 0\nपुनःपर्यन्तम् (i = 1, 6) {\n    भवतु total = total + i\n}\nअस्ति total\n",
     latin: "# Latin transliteration: no Devanagari keyboard needed\nbhavatu items = [4, 8, 15, 16, 23, 42]\nbhavatu total = 0\npratyekam n antah items {\n    yadi (n adhikam 10 cha n nyunasamam 40) {\n        total = total + n\n    }\n}\nasti \"sum =\"\nasti total\n",
+    pingala: "# Двоичный ритм Пингалы (छन्दःशास्त्र «Чхандахшастра», ~III в. до н. э.)\n# लघु (ल) — короткий слог, здесь 0; गुरु (ग) — долгий слог, здесь 1.\n# Перебирая сочетания коротких и долгих слогов, Пингала описал ритмы\n# стиха так, как сегодня перебирают двоичные числа.\n\n# Перевод числа в ритм из width слогов (старший разряд — слева)\nकार्यम् ритм(число, width) {\n    भवतु строка = \"\"\n    भवतु остаток = число\n    पुनःपर्यन्तम् (k = 0, width) {\n        यदि (остаток % 2 समम् 1) {\n            भवतु строка = \"ग \" + строка\n        } अन्यथा {\n            भवतु строка = \"ल \" + строка\n        }\n        भवतु остаток = остаток // 2\n    }\n    प्रत्यावर्तय строка\n}\n\n# То же число в двоичной записи из 0 и 1\nकार्यम् двоичный(число, width) {\n    भवतु строка = \"\"\n    भवतु остаток = число\n    पुनःपर्यन्तम् (k = 0, width) {\n        भवतु строка = str(остаток % 2) + строка\n        भवतु остаток = остаток // 2\n    }\n    प्रत्यावर्तय строка\n}\n\n# Название размера: сколько слогов и сколько из них долгих\nकार्यम् метрика(рисунок) {\n    भवतु слоги = рисунок.split()\n    भवतु долгих = слоги.count(\"ग\")\n    प्रत्यावर्तय str(len(слоги)) + \" слога, долгих: \" + str(долгих)\n}\n\nअस्ति \"=== Двоичный ритм Пингалы: три слога, числа 0..7 ===\"\nअस्ति \"число | двоичный | ритм    | метрика\"\nपुनःपर्यन्तम् (n = 0, 8) {\n    भवतु рисунок = ритм(n, 3)\n    अस्ति \"  \" + str(n) + \"   |   \" + двоичный(n, 3) + \"    | \" + рисунок + \"| \" + метрика(рисунок)\n}\n\n# Меру-прастара («гора Меру»): каждое число — сумма двух чисел над ним.\n# В строке n на месте k стоит число ритмов из n слогов, где ровно k долгих.\nकार्यम् меру(строк) {\n    भवतु гора = []\n    पुनःपर्यन्तम् (n = 0, строк) {\n        भवतु ряд = []\n        पुनःपर्यन्तम् (k = 0, n + 1) {\n            यदि (k समम् 0 वा k समम् n) {\n                ряд.append(1)\n            } अन्यथा {\n                ряд.append(гора[n - 1][k - 1] + гора[n - 1][k])\n            }\n        }\n        гора.append(ряд)\n    }\n    प्रत्यावर्तय гора\n}\n\nअस्ति \"\"\nअस्ति \"=== Меру-прастара («гора Меру», треугольник Паскаля) ===\"\nभवतु гора = меру(6)\nभवतु номер = 0\nप्रत्येकम् ряд अन्तः гора {\n    भवतु числа = []\n    प्रत्येकम् x अन्तः ряд {\n        числа.append(str(x))\n    }\n    भवतु отступ = \" \" * (6 - номер)\n    अस्ति отступ + \" \".join(числа) + \"    (слогов в ритме: \" + str(номер) + \", всего ритмов: \" + str(sum(ряд)) + \")\"\n    भवतु номер = номер + 1\n}\n",
+    panini: "# Формальные правила Панини (अष्टाध्यायी «Аштадхьяи», ~IV–V в. до н. э.)\n# Сандхи — слияние звуков на стыке двух слов. В сутрах Панини такое\n# правило записывается кратко и строго: условие → подстановка.\n# Здесь сутра работает как правило компилятора: находит стык и заменяет его.\n\n# Гласный сандхи: अ/आ + इ/ई → ए,  अ/आ + उ/ऊ → ओ,  अ/आ + अ/आ → आ\nकार्यम् сандхи(первое, второе) {\n    भवतु конец = первое[len(первое) - 1]\n    भवतु начало = второе[0]\n    भवतु основа = первое\n\n    # Слово оканчивается на «а» или «а̄»?\n    यदि (конец समम् \"ा\") {\n        भवतु основа = первое.removesuffix(\"ा\")\n    } अन्यथायदि (конец अन्तः \"aeiouिीुूेैोौ्\") {\n        प्रत्यावर्तय первое + \" + \" + второе + \" — это правило здесь не применяется\"\n    }\n\n    यदि (начало समम् \"इ\" वा начало समम् \"ई\") {\n        प्रत्यावर्तय основа + \"े\" + второе.removeprefix(начало)\n    }\n    यदि (начало समम् \"उ\" वा начало समम् \"ऊ\") {\n        प्रत्यावर्तय основа + \"ो\" + второе.removeprefix(начало)\n    }\n    यदि (начало समम् \"अ\" वा начало समम् \"आ\") {\n        प्रत्यावर्तय основа + \"ा\" + второе.removeprefix(начало)\n    }\n    प्रत्यावर्तय первое + второе\n}\n\n# Какая сутра сработала на этом стыке\nकार्यम् сутра(первое, второе) {\n    भवतु начало = второе[0]\n    यदि (начало समम् \"इ\" वा начало समम् \"ई\") {\n        प्रत्यावर्तय \"а/а̄ + и/ӣ → э\"\n    }\n    यदि (начало समम् \"उ\" वा начало समम् \"ऊ\") {\n        प्रत्यावर्तय \"а/а̄ + у/ӯ → о\"\n    }\n    यदि (начало समम् \"अ\" वा начало समम् \"आ\") {\n        प्रत्यावर्तय \"а/а̄ + а/а̄ → а̄\"\n    }\n    प्रत्यावर्तय \"без изменения гласной\"\n}\n\nभवतु пары = [\n    [\"महा\", \"इन्द्र\", \"mahā + indra\", \"Великий Индра\"],\n    [\"सूर्य\", \"उदय\", \"sūrya + udaya\", \"Восход солнца\"],\n    [\"हिम\", \"आलय\", \"hima + ālaya\", \"Обитель снегов — Гималаи\"],\n    [\"देव\", \"इन्द्र\", \"deva + indra\", \"Индра, владыка богов\"],\n    [\"विद्या\", \"आलय\", \"vidyā + ālaya\", \"Обитель знания — школа\"]\n]\n\nअस्ति \"=== Сандхи по правилам Панини: стык слов как подстановка ===\"\nप्रत्येकम् пара अन्तः пары {\n    भवतु первое = пара[0]\n    भवतु второе = пара[1]\n    भवतु итог = сандхи(первое, второе)\n    अस्ति первое + \" + \" + второе + \" → \" + итог\n    अस्ति \"    \" + пара[2] + \" · \" + пара[3]\n    अस्ति \"    правило: \" + сутра(первое, второе)\n}\n",
     func: "# Функция и список\nकार्यम् factorial(n) {\n    भवतु result = 1\n    पुनःपर्यन्तम् (i = 2, n + 1) {\n        भवतु result = result * i\n    }\n    प्रत्यावर्तय result\n}\n\nप्रत्येकम् k अन्तः [3, 5, 7] {\n    अस्ति factorial(k)\n}\n"
   };
   var KEYS = [
@@ -287,12 +342,14 @@
   });
 
   document.getElementById("example").addEventListener("change", function (e) {
+    pendingExample = null;
     editor.value = EXAMPLES[e.target.value] || "";
     show(pyOut, "Нажмите «Запустить».", "muted");
     show(stdOut, "Здесь появится результат выполнения.", "muted");
   });
 
   document.getElementById("clear").addEventListener("click", function () {
+    pendingExample = null;
     editor.value = "";
     show(pyOut, "Нажмите «Запустить».", "muted");
     show(stdOut, "Здесь появится результат выполнения.", "muted");
@@ -343,6 +400,22 @@
 
   editor.value = EXAMPLES.hello;
 
+  var pendingExample = null;
+  function openHeritageExample(name) {
+    editor.value = EXAMPLES[name];
+    document.getElementById("example").value = name;
+    if (!api) {
+      pendingExample = name;
+      show(stdOut, "Python ещё загружается — пример запустится сам через мгновение.", "muted");
+    } else {
+      runBtn.click();
+    }
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.querySelector("main.grid").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  }
+  document.getElementById("openPingala").addEventListener("click", function () { openHeritageExample("pingala"); });
+  document.getElementById("openPanini").addEventListener("click", function () { openHeritageExample("panini"); });
+
   var BRIDGE = [
     "import json",
     "from python_sanskrit.transpiler import transpile",
@@ -382,6 +455,7 @@
       };
       window.pythonSanskritReady = true;
       setStatus("Готово · Ready", "ready");
+      if (pendingExample) { pendingExample = null; runBtn.click(); }
     } catch (err) {
       window.pythonSanskritReady = false;
       setStatus("Не удалось загрузить Pyodide: " + (err && err.message ? err.message : err), "error");

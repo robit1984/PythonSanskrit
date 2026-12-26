@@ -15,6 +15,38 @@
 
 ---
 
+## Код, которому 2500 лет: Панини, Пингала и тайна формального языка
+
+Задолго до первых вычислительных машин, в живом языке древней Индии, уже работали идеи, на которых сегодня стоит программирование: строгие правила подстановки, рекурсия, двоичный перебор и ноль. Это не легенда о потерянных технологиях, а тексты, которые можно прочитать и проверить. Ниже — три главы этой истории и два примера, которые запускаются прямо на PythonSanskrit.
+
+### Панини и «Аштадхьяи» (~IV–V в. до н. э.)
+
+Грамматист Панини описал санскрит примерно в **3 959 кратких сутрах** — сжатых правилах, где каждое слово на счету. Одни сутры задают подстановку в зависимости от окружения, другие — метаправила о том, как применять сами правила, а третьи ссылаются на уже выведенное, выстраивая рекурсию. Порядок применения строг: частное правило имеет приоритет над общим, а контекст передаётся от сутры к сутре.
+
+Поэтому современные лингвисты и информатики видят в «Аштадхьяи» первую известную формальную грамматику. Способ, которым сегодня записывают синтаксис языков программирования, — **нотация Бэкуса — Наура (BNF)** — устроен поразительно похоже: символ определяется через другие символы и правила замены. Это сходство иногда называют *Panini–Backus Form*. Сутра работает почти как правило компилятора: найти образец и подставить результат.
+
+Живой пример — [`examples/panini_sandhi.pai`](examples/panini_sandhi.pai): небольшой движок **сандхи**, слияния гласных на стыке слов (`महा + इन्द्र → महेन्द्र`, `सूर्य + उदय → सूर्योदय`, `हिम + आलय → हिमालय`).
+
+### Пингала и «Чхандахшастра» (~III–II в. до н. э.)
+
+Пингала изучал не грамматику, а ритм стиха. Слоги делятся на короткие — ***лагху*** (ल) и долгие — ***гуру*** (ग). Перебирая все сочетания этих двух длительностей, он описал размеры так, что два вида слогов ведут себя как два знака, **0** и **1**. Здесь же появляются приёмы двоичного счёта и комбинаторика: сколько всего существует ритмов заданной длины.
+
+Ответ на этот вопрос традиция записала в виде **«горы Меру»** (*меру-прастара*): каждое число равно сумме двух чисел над ним, а строка показывает, сколько ритмов данной длины содержат 0, 1, 2… долгих слогов. В Европе эту таблицу позже назвали треугольником Паскаля — спустя многие столетия.
+
+Живой пример — [`examples/pingala_binary.pai`](examples/pingala_binary.pai): таблица «число → двоичный ритм → метрика» для чисел 0..7 и первые шесть строк «горы Меру».
+
+### Арьябхата, Брахмагупта и шунья
+
+Позже индийские математики сделали следующий шаг. **Арьябхата** (V–VI вв.) пользовался позиционной десятичной записью, где значение цифры зависит от её места. **Брахмагупта** (VII в.) сформулировал правила действий с нулём — **शून्य** (*шунья*, «пустота»). Отсюда через арабских учёных позиционная система и ноль пришли в мировую математику, а затем и в вычислительную технику. Слово **शून्यम्** живёт и в PythonSanskrit: это ключевое слово для пустого значения `None`.
+
+### Замкнутый круг
+
+Когда вы пишете `यदि`, `पुनः` или `कार्यम्`, вы пользуетесь языком, в котором формальная строгость появилась за две с половиной тысячи лет до кремния. PythonSanskrit не утверждает, что древние писали программы, — но он позволяет увидеть, как близко их мысль о правилах, ритме и числе подошла к тому, что мы сегодня называем алгоритмом. Так замыкается круг между древней алгоритмической поэзией и Python 3.
+
+Оба примера можно запустить в браузере, в [веб-плейграунде](docs/index.html), или из командной строки: `python-sanskrit run examples/pingala_binary.pai`.
+
+---
+
 ## Ключевые возможности (v3.2)
 
 - **Строгий компиляторный пайплайн:** предсказуемая грамматика, явные сообщения об ошибках с номерами строк и колонок (`LexerError`, `ParserError`), полная обратная совместимость с синтаксисом v1 и v2.
@@ -209,6 +241,8 @@ PythonSanskrit/
 │   ├── hello.pai                   # Базовый пример (совместимость v1)
 │   ├── basics_v2.pai               # Условия, циклы, функции
 │   ├── fibonacci.pai               # Рекурсивный расчёт Фибоначчи
+│   ├── pingala_binary.pai          # Двоичный ритм Пингалы и «гора Меру»
+│   ├── panini_sandhi.pai           # Правила сандхи Панини как подстановки
 │   └── telegram_bot.pai            # Рабочий Telegram-бот на санскрите
 ├── src/python_sanskrit/
 │   ├── __init__.py                 # Публичный API библиотеки
@@ -250,6 +284,18 @@ PythonSanskrit/
 
 Pipeline: **Lexer (Unicode / Devanagari) → Parser (AST) → Python 3 Transpiler → Execution / Safe Sandbox**.  
 Zero external runtime dependencies — runs purely on the Python 3.10+ standard library.
+
+### Code Written 2,500 Years Ago: Pāṇini, Piṅgala, and the Formal Language Mystery
+
+Long before the first computing machines, the living Sanskrit language of ancient India already carried ideas that programming rests on today: strict substitution rules, recursion, binary enumeration and zero. This is not a legend about lost technology, but a set of texts that can be read and checked.
+
+**Pāṇini and the Aṣṭādhyāyī (~4th–5th century BCE).** Pāṇini described Sanskrit in about **3,959 short sūtras**. Some rules substitute sounds depending on context, others are meta-rules about how the rules themselves apply, and others refer back to results already derived, forming recursion. Modern scholars see in this the earliest known formal grammar. **Backus–Naur form (BNF)**, used to describe the syntax of programming languages, is strikingly similar: a symbol is defined through other symbols and replacement rules. This resemblance is sometimes called *Panini–Backus Form*. Try [`examples/panini_sandhi.pai`](examples/panini_sandhi.pai), a small engine of vowel **sandhi** (`महा + इन्द्र → महेन्द्र`, `सूर्य + उदय → सूर्योदय`, `हिम + आलय → हिमालय`) where a linguistic rule works like a compiler substitution.
+
+**Piṅgala and the Chandaḥśāstra (~3rd–2nd century BCE).** Piṅgala studied poetic metre. Syllables are short, ***laghu*** (ल), or long, ***guru*** (ग). By enumerating every combination of the two, he described metres in a way where the two syllable lengths behave like **0** and **1**, together with binary counting and combinatorics. The tradition arranged the counts as **Mount Meru** (*meru-prastāra*): each number is the sum of the two above it, and each row tells how many metres of a given length contain 0, 1, 2… long syllables — the table Europe later called Pascal's triangle. Try [`examples/pingala_binary.pai`](examples/pingala_binary.pai): a table “number → binary rhythm → metre” for 0..7 and the first six rows of Mount Meru.
+
+**Āryabhaṭa, Brahmagupta and śūnya.** **Āryabhaṭa** (5th–6th century CE) used decimal place-value notation, and **Brahmagupta** (7th century CE) stated the rules of arithmetic with zero, **शून्य** (*śūnya*, “emptiness”). Through Arabic scholars, place value and zero reached world mathematics and later computing. The word **शून्यम्** is also a PythonSanskrit keyword: it stands for `None`.
+
+When you write `यदि`, `पुनः` or `कार्यम्`, you are not merely translating keywords. You are closing a circle two and a half thousand years long, between ancient algorithmic poetry and Python 3.
 
 ### Highlights (v3.2)
 
